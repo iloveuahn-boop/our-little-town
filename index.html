@@ -1,0 +1,1174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Six Months of Aahan & Pavni</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #e8dff0;
+  color: #654d78;
+  font-family: Georgia, serif;
+}
+
+button {
+  background: #b59acb;
+  color: white;
+  border: 2px solid #9476ad;
+  border-radius: 12px;
+  padding: 12px 20px;
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:active {
+  background: #9476ad;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#intro {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px;
+  background: linear-gradient(#e8dff0, #fff4dc);
+}
+
+.welcome {
+  background: #fffaf0;
+  border: 4px double #b59acb;
+  border-radius: 24px;
+  padding: 35px 25px;
+  max-width: 450px;
+  box-shadow: 0 10px 30px #654d7820;
+}
+
+.flowers {
+  font-size: 25px;
+  letter-spacing: 5px;
+}
+
+header {
+  background: #fffaf0;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 2px solid #b59acb;
+}
+
+#viewport {
+  position: relative;
+  width: 100%;
+  height: 58dvh;
+  overflow: hidden;
+  background: #a6af94;
+}
+
+#world {
+  position: absolute;
+  width: 1648px;
+  height: 928px;
+  background-image: url('./town.png');
+  background-size: 100% 100%;
+  transform-origin: top left;
+  image-rendering: pixelated;
+}
+
+.marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 27px;
+  background: #fff9e9;
+  border: 2px solid #ac94c2;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  box-shadow: 0 3px 8px #0003;
+  z-index: 2;
+}
+
+#player {
+  position: absolute;
+  width: 32px;
+  height: 46px;
+  transform: translate(-50%, -100%);
+  z-index: 5;
+  pointer-events: none;
+}
+
+#player svg {
+  width: 100%;
+  height: 100%;
+}
+
+#hint {
+  background: #fffaf0;
+  padding: 12px;
+  text-align: center;
+  min-height: 45px;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 30px;
+  padding: 15px;
+  user-select: none;
+}
+
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(2, 44px);
+  gap: 5px;
+}
+
+.dpad button {
+  padding: 0;
+  font-size: 22px;
+  touch-action: none;
+}
+
+.up {
+  grid-column: 2;
+}
+
+.left {
+  grid-row: 2;
+  grid-column: 1;
+}
+
+.down {
+  grid-row: 2;
+  grid-column: 2;
+}
+
+.right {
+  grid-row: 2;
+  grid-column: 3;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: #392b48cf;
+  overflow-y: auto;
+  z-index: 30;
+  padding: 18px;
+}
+
+.room-card {
+  max-width: 650px;
+  margin: 15px auto;
+  background: #fffaf0;
+  border: 4px double #b59acb;
+  border-radius: 20px;
+  padding: 22px;
+  text-align: center;
+}
+
+#roomIcon {
+  font-size: 50px;
+}
+
+.placeholder {
+  background: #eee4f4;
+  border: 2px dashed #b59acb;
+  padding: 25px;
+  border-radius: 15px;
+  margin: 20px 0;
+}
+
+.back {
+  background: #e5d8ee;
+  color: #654d78;
+  margin-top: 15px;
+}
+
+.memory {
+  background: #f1e6f7;
+  border: 2px solid #c9b4da;
+  border-radius: 15px;
+  margin: 15px 0;
+  overflow: hidden;
+}
+
+.memory summary {
+  padding: 18px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.memory-content {
+  padding: 0 15px 15px;
+}
+
+.memory img,
+.memory video {
+  display: block;
+  width: 100%;
+  max-height: 500px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #e8dff0;
+}
+
+.memory p {
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.letter {
+  background: #fff6e4;
+  border: 4px double #b59acb;
+  border-radius: 20px;
+  margin-top: 35px;
+  padding: 22px;
+}
+
+.letter img {
+  width: 100%;
+  max-width: 300px;
+  border: 6px solid #d8c4e8;
+  border-radius: 12px;
+}
+
+.letter-text {
+  text-align: left;
+  line-height: 1.9;
+  font-size: 17px;
+}
+
+#toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #654d78;
+  color: white;
+  padding: 15px 22px;
+  border-radius: 12px;
+  text-align: center;
+  max-width: 90%;
+  width: max-content;
+  z-index: 100;
+}
+
+#heartButton {
+  display: block;
+  margin: 5px auto 20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- WELCOME SCREEN -->
+
+<section id="intro">
+
+  <div class="welcome">
+
+    <div class="flowers">🌻 ♡ 🌻</div>
+
+    <p>15 JUNE • 15 DECEMBER</p>
+
+    <h1>Six Months of<br>Aahan & Pavni</h1>
+
+    <p>A little town filled with our memories.</p>
+
+    <p>Explore our favourite places, collect seven memories and find your way to Aahan's Heart.</p>
+
+    <button onclick="startGame()">
+      Begin adventure ♡
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- THE GAME -->
+
+<section id="game" hidden>
+
+  <header>
+    <strong>Our Little Town ♡</strong>
+    <span id="counter">🌻 0 / 7</span>
+  </header>
+
+  <div id="viewport">
+
+    <div id="world">
+
+      <div id="player">
+
+        <svg viewBox="0 0 32 46"
+             shape-rendering="crispEdges">
+
+          <ellipse cx="16" cy="43"
+                   rx="13" ry="3"
+                   fill="#0003"/>
+
+          <rect x="5" y="3" width="22"
+                height="24" fill="#60402d"/>
+
+          <rect x="9" y="10" width="14"
+                height="14" fill="#f1c7a6"/>
+
+          <rect x="7" y="4" width="18"
+                height="8" fill="#60402d"/>
+
+          <rect x="12" y="15" width="2"
+                height="3" fill="#49332e"/>
+
+          <rect x="19" y="15" width="2"
+                height="3" fill="#49332e"/>
+
+          <rect x="21" y="2" width="9"
+                height="5" fill="#c4a5dd"/>
+
+          <rect x="10" y="25" width="12"
+                height="8" fill="#b59acb"/>
+
+          <rect x="6" y="33" width="20"
+                height="8" fill="#b59acb"/>
+
+          <rect x="4" y="25" width="5"
+                height="10" fill="#f1c7a6"/>
+
+          <rect x="23" y="25" width="5"
+                height="10" fill="#f1c7a6"/>
+
+          <rect x="9" y="41" width="6"
+                height="5" fill="#654d78"/>
+
+          <rect x="18" y="41" width="6"
+                height="5" fill="#654d78"/>
+
+        </svg>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div id="hint">
+    Explore the town 🌻
+  </div>
+
+  <div class="controls">
+
+    <div class="dpad">
+      <button class="up" data-dir="up">↑</button>
+      <button class="left" data-dir="left">←</button>
+      <button class="down" data-dir="down">↓</button>
+      <button class="right" data-dir="right">→</button>
+    </div>
+
+    <button onclick="enterNearest()">
+      Enter ♡
+    </button>
+
+  </div>
+
+  <button id="heartButton"
+          onclick="openHeart()" hidden>
+    ❤️ Enter Aahan's Heart
+  </button>
+
+</section>
+
+
+<!-- INDIVIDUAL LOCATION -->
+
+<section id="room" class="overlay" hidden>
+
+  <div class="room-card">
+
+    <div id="roomIcon"></div>
+
+    <h2 id="roomTitle"></h2>
+
+    <p>A little piece of our story.</p>
+
+    <div class="placeholder">
+
+      <div style="font-size:50px">🌻</div>
+
+      <h3>A memory of us</h3>
+
+      <p>Collect this memory to discover it inside Aahan's Heart.</p>
+
+    </div>
+
+    <button id="collect"
+            onclick="collectMemory()">
+      Collect memory 🌻
+    </button>
+
+    <br>
+
+    <button class="back" onclick="closeRoom()">
+      Back to town
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- AAHAN'S HEART -->
+
+<section id="heart" class="overlay" hidden>
+
+  <div class="room-card">
+
+    <div class="flowers">🌻 ♡ 🌻</div>
+
+    <h1>Aahan's Heart ❤️</h1>
+
+    <p>Happy six months, Pavni!</p>
+
+    <h2>Our little memories</h2>
+
+    <p>Tap each place to relive our memories.</p>
+
+
+    <details class="memory">
+
+      <summary>🍦 Icecream Factory</summary>
+
+      <div class="memory-content">
+
+        <img src="./icecream.jpeg">
+
+        <p>i miss being here it was so fun also we kissed for the first time so magical</p>
+
+      </div>
+
+    </details>
+
+
+    <details class="memory">
+
+      <summary>🍣 Echoes Cafe</summary>
+
+      <div class="memory-content">
+
+        <img src="./echoes.jpeg">
+
+        <p>well go here soon again for the sushi it was soooo yum</p>
+
+      </div>
+
+    </details>
+
+
+    <details class="memory">
+
+      <summary>🎬 Cinema</summary>
+
+      <div class="memory-content">
+
+        <img src="./cinema.jpeg">
+
+        <p>the odyssey is my fav film of all time</p>
+
+      </div>
+
+    </details>
+
+
+    <details class="memory">
+
+      <summary>🎀 Pavni's Shop</summary>
+
+      <div class="memory-content">
+
+        <img src="./shop.jpeg">
+
+        <p>coming here just to see you for 5 minutes was alwayss so cute</p>
+
+      </div>
+
+    </details>
+
+
+    <details class="memory">
+
+      <summary>🛒 Manish Mart</summary>
+
+      <div class="memory-content">
+
+        <video src="./mart.mp4"
+               controls
+               playsinline
+               preload="metadata">
+        </video>
+
+        <p>stop rem thr video we recorded and never did anything ab it 🤣</p>
+
+      </div>
+
+    </details>
+
+
+    <details class="memory">
+
+      <summary>📚 College</summary>
+
+      <div class="memory-content">
+
+        <img src="./college.jpeg">
+
+        <p>i loved being at your college it was so fun baby</p>
+
+      </div>
+
+    </details>
+
+
+    <details class="memory">
+
+      <summary>🍗 KFC</summary>
+
+      <div class="memory-content">
+
+        <img src="./kfc.jpeg">
+
+        <p>i miss that dog also this picture is so cute</p>
+
+      </div>
+
+    </details>
+
+
+    <!-- ANNIVERSARY LETTER -->
+
+    <div class="letter">
+
+      <div class="flowers">🌻 ♡ 🌻</div>
+
+      <h1>My baby ♡</h1>
+
+      <img src="./pavni.jpeg" alt="Pavni">
+
+      <div class="letter-text">
+
+        <p>Baby,</p>
+
+        <p>You are the owner of my heart</p>
+
+        <p>You own me my heart my life everything</p>
+
+        <p>These 6 months have been the most magical experience of my life and now I finally know what love is and love is you baby.</p>
+
+        <p>I never imagined loving someone so much I Never realised I am capable of loving anyone so much until I found you and my life is now better than ever</p>
+
+        <p>Youre my everything and I love you so</p>
+
+        <p>Yours forever</p>
+
+        <p>Aahan</p>
+
+      </div>
+
+      <div class="flowers">🌻 ♡ 🌻</div>
+
+      <h2>Happy six months ♡</h2>
+
+      <p>15.06.2026 • 15.12.2026</p>
+
+    </div>
+
+    <button class="back" onclick="closeHeart()">
+      Back to our little town
+    </button>
+
+  </div>
+
+</section>
+
+<div id="toast" hidden></div>
+
+
+<script>
+
+const places = [
+  {
+    name: "Icecream Factory",
+    icon: "🍦",
+    x: 250,
+    y: 530
+  },
+  {
+    name: "Echoes Cafe",
+    icon: "🍣",
+    x: 620,
+    y: 530
+  },
+  {
+    name: "Cinema",
+    icon: "🎬",
+    x: 1060,
+    y: 520
+  },
+  {
+    name: "Pavni's Shop",
+    icon: "🎀",
+    x: 1415,
+    y: 535
+  },
+  {
+    name: "Manish Mart",
+    icon: "🛒",
+    x: 460,
+    y: 725
+  },
+  {
+    name: "College",
+    icon: "📚",
+    x: 1190,
+    y: 725
+  },
+  {
+    name: "KFC",
+    icon: "🍗",
+    x: 250,
+    y: 890
+  }
+];
+
+const world = document.getElementById("world");
+const viewport = document.getElementById("viewport");
+const playerElement = document.getElementById("player");
+
+let player = {
+  x: 830,
+  y: 890
+};
+
+let visited = new Set();
+let currentPlace = null;
+let playing = false;
+let keys = {};
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem("littleTownMemories") || "[]"
+  );
+
+  visited = new Set(
+    saved.filter(name =>
+      places.some(p => p.name === name)
+    )
+  );
+} catch(e) {}
+
+
+function startGame() {
+
+  document.getElementById("intro").hidden = true;
+
+  document.getElementById("game").hidden = false;
+
+  playing = true;
+
+  createMarkers();
+
+  updateCounter();
+
+  drawWorld();
+
+}
+
+
+function createMarkers() {
+
+  document.querySelectorAll(".marker").forEach(
+    marker => marker.remove()
+  );
+
+  places.forEach(p => {
+
+    const marker = document.createElement("button");
+
+    marker.className = "marker";
+
+    marker.style.left = p.x + "px";
+
+    marker.style.top = p.y + "px";
+
+    marker.textContent = visited.has(p.name)
+      ? "🌻"
+      : p.icon;
+
+    marker.title = p.name;
+
+    marker.onclick = function() {
+
+      const distance = Math.hypot(
+        player.x - p.x,
+        player.y - p.y
+      );
+
+      if (distance <= 100) {
+        openRoom(p);
+      } else {
+        toast("Walk closer to " + p.name);
+      }
+
+    };
+
+    world.appendChild(marker);
+
+  });
+
+  const heartMarker = document.createElement("button");
+
+  heartMarker.className = "marker";
+
+  heartMarker.style.left = "830px";
+
+  heartMarker.style.top = "245px";
+
+  heartMarker.textContent = visited.size === 7
+    ? "❤️"
+    : "🔒";
+
+  heartMarker.onclick = function() {
+
+    if (visited.size === 7) {
+      openHeart();
+    } else {
+      toast("Collect all seven memories first!");
+    }
+
+  };
+
+  world.appendChild(heartMarker);
+
+}
+
+
+function drawWorld() {
+
+  if (!playing) return;
+
+  const scale = viewport.clientWidth < 700
+    ? 0.75
+    : 0.95;
+
+  const viewWidth = viewport.clientWidth / scale;
+  const viewHeight = viewport.clientHeight / scale;
+
+  const cameraX = Math.max(
+    0,
+    Math.min(player.x - viewWidth / 2,
+             1648 - viewWidth)
+  );
+
+  const cameraY = Math.max(
+    0,
+    Math.min(player.y - viewHeight / 2,
+             928 - viewHeight)
+  );
+
+  world.style.transform =
+    "translate(" +
+    (-cameraX * scale) + "px," +
+    (-cameraY * scale) + "px) scale(" +
+    scale + ")";
+
+  playerElement.style.left = player.x + "px";
+
+  playerElement.style.top = player.y + "px";
+
+  const nearby = nearestPlace();
+
+  document.getElementById("hint").textContent =
+    nearby
+      ? nearby.icon + " " + nearby.name + " • Press Enter"
+      : visited.size === 7
+        ? "Aahan's Heart is unlocked! ❤️"
+        : "Explore the town 🌻";
+
+}
+
+
+function nearestPlace() {
+
+  let closest = null;
+  let distance = 100;
+
+  places.forEach(p => {
+
+    const d = Math.hypot(
+      player.x - p.x,
+      player.y - p.y
+    );
+
+    if (d < distance) {
+      closest = p;
+      distance = d;
+    }
+
+  });
+
+  return closest;
+
+}
+
+
+function enterNearest() {
+
+  if (Math.hypot(
+    player.x - 830,
+    player.y - 245
+  ) < 100) {
+
+    openHeart();
+    return;
+
+  }
+
+  const p = nearestPlace();
+
+  if (p) {
+    openRoom(p);
+  } else {
+    toast("Move closer to a location!");
+  }
+
+}
+
+
+function openRoom(p) {
+
+  currentPlace = p;
+  keys = {};
+
+  document.getElementById("roomTitle").textContent =
+    p.name;
+
+  document.getElementById("roomIcon").textContent =
+    p.icon;
+
+  const button = document.getElementById("collect");
+
+  button.textContent = visited.has(p.name)
+    ? "Memory collected ♡"
+    : "Collect memory 🌻";
+
+  button.disabled = visited.has(p.name);
+
+  document.getElementById("room").hidden = false;
+
+}
+
+
+function collectMemory() {
+
+  if (!currentPlace) return;
+
+  visited.add(currentPlace.name);
+
+  try {
+    localStorage.setItem(
+      "littleTownMemories",
+      JSON.stringify([...visited])
+    );
+  } catch(e) {}
+
+  document.getElementById("collect").textContent =
+    "Memory collected ♡";
+
+  document.getElementById("collect").disabled = true;
+
+  updateCounter();
+
+  createMarkers();
+
+  if (visited.size === 7) {
+
+    toast("Aahan's Heart is unlocked! ❤️");
+
+  } else {
+
+    toast("Memory collected! 🌻");
+
+  }
+
+}
+
+
+function updateCounter() {
+
+  document.getElementById("counter").textContent =
+    "🌻 " + visited.size + " / 7";
+
+  document.getElementById("heartButton").hidden =
+    visited.size !== 7;
+
+}
+
+
+function closeRoom() {
+
+  currentPlace = null;
+
+  document.getElementById("room").hidden = true;
+
+}
+
+
+function openHeart() {
+
+  if (visited.size !== 7) {
+
+    toast("Collect all seven memories first!");
+
+    return;
+
+  }
+
+  closeRoom();
+
+  keys = {};
+
+  const heart = document.getElementById("heart");
+
+  heart.hidden = false;
+
+  heart.scrollTop = 0;
+
+}
+
+
+function closeHeart() {
+
+  document.querySelectorAll("video").forEach(
+    video => video.pause()
+  );
+
+  document.getElementById("heart").hidden = true;
+
+}
+
+
+let toastTimer;
+
+function toast(message) {
+
+  const element = document.getElementById("toast");
+
+  element.textContent = message;
+
+  element.hidden = false;
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(function() {
+
+    element.hidden = true;
+
+  }, 2500);
+
+}
+
+
+const keyboard = {
+  arrowup: "up",
+  arrowdown: "down",
+  arrowleft: "left",
+  arrowright: "right",
+  w: "up",
+  a: "left",
+  s: "down",
+  d: "right"
+};
+
+
+window.addEventListener("keydown", function(e) {
+
+  if (!playing) return;
+
+  if (!document.getElementById("room").hidden) return;
+
+  if (!document.getElementById("heart").hidden) return;
+
+  const key = e.key.toLowerCase();
+
+  if (keyboard[key]) {
+
+    e.preventDefault();
+
+    keys[keyboard[key]] = true;
+
+  }
+
+  if (key === "enter") {
+
+    e.preventDefault();
+
+    enterNearest();
+
+  }
+
+});
+
+
+window.addEventListener("keyup", function(e) {
+
+  const key = e.key.toLowerCase();
+
+  if (keyboard[key]) {
+
+    keys[keyboard[key]] = false;
+
+  }
+
+});
+
+
+document.querySelectorAll("[data-dir]").forEach(
+  button => {
+
+    const direction = button.dataset.dir;
+
+    button.addEventListener("pointerdown", function(e) {
+
+      e.preventDefault();
+
+      button.setPointerCapture(e.pointerId);
+
+      keys[direction] = true;
+
+    });
+
+    ["pointerup", "pointercancel",
+     "lostpointercapture"].forEach(event => {
+
+      button.addEventListener(event, function() {
+
+        keys[direction] = false;
+
+      });
+
+    });
+
+  }
+);
+
+
+window.addEventListener("blur", function() {
+
+  keys = {};
+
+});
+
+
+window.addEventListener("resize", drawWorld);
+
+
+let lastTime = 0;
+
+function loop(time) {
+
+  const dt = Math.min(
+    (time - lastTime) / 1000,
+    0.05
+  );
+
+  lastTime = time;
+
+  if (
+    playing &&
+    document.getElementById("room").hidden &&
+    document.getElementById("heart").hidden
+  ) {
+
+    let dx = 0;
+    let dy = 0;
+
+    if (keys.up) dy -= 1;
+    if (keys.down) dy += 1;
+    if (keys.left) dx -= 1;
+    if (keys.right) dx += 1;
+
+    if (dx || dy) {
+
+      const length = Math.hypot(dx, dy);
+
+      player.x += dx / length * 210 * dt;
+
+      player.y += dy / length * 210 * dt;
+
+      player.x = Math.max(
+        35, Math.min(1613, player.x)
+      );
+
+      player.y = Math.max(
+        visited.size === 7 ? 235 : 370,
+        Math.min(910, player.y)
+      );
+
+    }
+
+    drawWorld();
+
+  }
+
+  requestAnimationFrame(loop);
+
+}
+
+requestAnimationFrame(loop);
+
+
+document.querySelectorAll(".memory").forEach(
+  memory => {
+
+    memory.addEventListener("toggle", function() {
+
+      if (!memory.open) {
+
+        memory.querySelectorAll("video").forEach(
+          video => video.pause()
+        );
+
+      }
+
+    });
+
+  }
+);
+
+</script>
+
+</body>
+</html>
