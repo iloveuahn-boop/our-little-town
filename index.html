@@ -18,6 +18,10 @@ body {
   font-family: Georgia, serif;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 button {
   background: #b59acb;
   color: white;
@@ -27,15 +31,14 @@ button {
   font-family: inherit;
   font-size: 16px;
   cursor: pointer;
-  touch-action: manipulation;
 }
 
 button:active {
   background: #9476ad;
 }
 
-[hidden] {
-  display: none !important;
+button:disabled {
+  opacity: 0.65;
 }
 
 #intro {
@@ -68,7 +71,6 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
   border-bottom: 2px solid #b59acb;
 }
 
@@ -84,8 +86,7 @@ header {
   position: absolute;
   width: 1648px;
   height: 928px;
-  background-image: url('./town.png');
-  background-size: 100% 100%;
+  background: url('./town.png') center / 100% 100%;
   transform-origin: top left;
   image-rendering: pixelated;
 }
@@ -93,7 +94,7 @@ header {
 .marker {
   position: absolute;
   transform: translate(-50%, -50%);
-  font-size: 27px;
+  font-size: 25px;
   background: #fff9e9;
   border: 2px solid #ac94c2;
   border-radius: 50%;
@@ -131,7 +132,7 @@ header {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 30px;
+  gap: 25px;
   padding: 15px;
   user-select: none;
 }
@@ -174,11 +175,11 @@ header {
   background: #392b48cf;
   overflow-y: auto;
   z-index: 30;
-  padding: 18px;
+  padding: 15px;
 }
 
 .room-card {
-  max-width: 650px;
+  max-width: 600px;
   margin: 15px auto;
   background: #fffaf0;
   border: 4px double #b59acb;
@@ -188,15 +189,30 @@ header {
 }
 
 #roomIcon {
-  font-size: 50px;
+  font-size: 45px;
 }
 
-.placeholder {
-  background: #eee4f4;
-  border: 2px dashed #b59acb;
-  padding: 25px;
+.memory-photo {
+  background: #f1e6f7;
+  border: 2px solid #c9b4da;
   border-radius: 15px;
+  padding: 12px;
   margin: 20px 0;
+}
+
+.memory-photo img,
+.memory-photo video {
+  display: block;
+  width: 100%;
+  max-height: 500px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.memory-photo p {
+  font-size: 18px;
+  line-height: 1.6;
+  margin: 18px 5px 8px;
 }
 
 .back {
@@ -205,45 +221,10 @@ header {
   margin-top: 15px;
 }
 
-.memory {
-  background: #f1e6f7;
-  border: 2px solid #c9b4da;
-  border-radius: 15px;
-  margin: 15px 0;
-  overflow: hidden;
-}
-
-.memory summary {
-  padding: 18px;
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 18px;
-}
-
-.memory-content {
-  padding: 0 15px 15px;
-}
-
-.memory img,
-.memory video {
-  display: block;
-  width: 100%;
-  max-height: 500px;
-  object-fit: contain;
-  border-radius: 10px;
-  background: #e8dff0;
-}
-
-.memory p {
-  font-size: 17px;
-  line-height: 1.6;
-}
-
 .letter {
   background: #fff6e4;
   border: 4px double #b59acb;
   border-radius: 20px;
-  margin-top: 35px;
   padding: 22px;
 }
 
@@ -299,7 +280,7 @@ header {
 
     <p>A little town filled with our memories.</p>
 
-    <p>Explore our favourite places, collect seven memories and find your way to Aahan's Heart.</p>
+    <p>Visit our favourite places, relive our memories and find your way to Aahan's Heart.</p>
 
     <button onclick="startGame()">
       Begin adventure ♡
@@ -310,7 +291,7 @@ header {
 </section>
 
 
-<!-- THE GAME -->
+<!-- GAME -->
 
 <section id="game" hidden>
 
@@ -329,8 +310,7 @@ header {
              shape-rendering="crispEdges">
 
           <ellipse cx="16" cy="43"
-                   rx="13" ry="3"
-                   fill="#0003"/>
+                   rx="13" ry="3" fill="#0003"/>
 
           <rect x="5" y="3" width="22"
                 height="24" fill="#60402d"/>
@@ -376,9 +356,7 @@ header {
 
   </div>
 
-  <div id="hint">
-    Explore the town 🌻
-  </div>
+  <div id="hint">Explore the town 🌻</div>
 
   <div class="controls">
 
@@ -389,9 +367,7 @@ header {
       <button class="right" data-dir="right">→</button>
     </div>
 
-    <button onclick="enterNearest()">
-      Enter ♡
-    </button>
+    <button onclick="enterNearest()">Enter ♡</button>
 
   </div>
 
@@ -403,7 +379,7 @@ header {
 </section>
 
 
-<!-- INDIVIDUAL LOCATION -->
+<!-- LOCATION MEMORIES -->
 
 <section id="room" class="overlay" hidden>
 
@@ -413,20 +389,21 @@ header {
 
     <h2 id="roomTitle"></h2>
 
-    <p>A little piece of our story.</p>
+    <div class="memory-photo">
 
-    <div class="placeholder">
+      <img id="memoryImage" alt="Our memory" hidden>
 
-      <div style="font-size:50px">🌻</div>
+      <video id="memoryVideo"
+             controls playsinline hidden>
+      </video>
 
-      <h3>A memory of us</h3>
+      <p id="memoryCaption"></p>
 
-      <p>Collect this memory to discover it inside Aahan's Heart.</p>
+      <p id="mediaError" hidden></p>
 
     </div>
 
-    <button id="collect"
-            onclick="collectMemory()">
+    <button id="collect" onclick="collectMemory()">
       Collect memory 🌻
     </button>
 
@@ -441,7 +418,7 @@ header {
 </section>
 
 
-<!-- AAHAN'S HEART -->
+<!-- AAHAN'S HEART: ONLY PHOTO AND LETTER -->
 
 <section id="heart" class="overlay" hidden>
 
@@ -451,123 +428,7 @@ header {
 
     <h1>Aahan's Heart ❤️</h1>
 
-    <p>Happy six months, Pavni!</p>
-
-    <h2>Our little memories</h2>
-
-    <p>Tap each place to relive our memories.</p>
-
-
-    <details class="memory">
-
-      <summary>🍦 Icecream Factory</summary>
-
-      <div class="memory-content">
-
-        <img src="./icecream.jpeg">
-
-        <p>i miss being here it was so fun also we kissed for the first time so magical</p>
-
-      </div>
-
-    </details>
-
-
-    <details class="memory">
-
-      <summary>🍣 Echoes Cafe</summary>
-
-      <div class="memory-content">
-
-        <img src="./echoes.jpeg">
-
-        <p>well go here soon again for the sushi it was soooo yum</p>
-
-      </div>
-
-    </details>
-
-
-    <details class="memory">
-
-      <summary>🎬 Cinema</summary>
-
-      <div class="memory-content">
-
-        <img src="./cinema.jpeg">
-
-        <p>the odyssey is my fav film of all time</p>
-
-      </div>
-
-    </details>
-
-
-    <details class="memory">
-
-      <summary>🎀 Pavni's Shop</summary>
-
-      <div class="memory-content">
-
-        <img src="./shop.jpeg">
-
-        <p>coming here just to see you for 5 minutes was alwayss so cute</p>
-
-      </div>
-
-    </details>
-
-
-    <details class="memory">
-
-      <summary>🛒 Manish Mart</summary>
-
-      <div class="memory-content">
-
-        <video src="./mart.mp4"
-               controls
-               playsinline
-               preload="metadata">
-        </video>
-
-        <p>stop rem thr video we recorded and never did anything ab it 🤣</p>
-
-      </div>
-
-    </details>
-
-
-    <details class="memory">
-
-      <summary>📚 College</summary>
-
-      <div class="memory-content">
-
-        <img src="./college.jpeg">
-
-        <p>i loved being at your college it was so fun baby</p>
-
-      </div>
-
-    </details>
-
-
-    <details class="memory">
-
-      <summary>🍗 KFC</summary>
-
-      <div class="memory-content">
-
-        <img src="./kfc.jpeg">
-
-        <p>i miss that dog also this picture is so cute</p>
-
-      </div>
-
-    </details>
-
-
-    <!-- ANNIVERSARY LETTER -->
+    <p>You found all seven memories!</p>
 
     <div class="letter">
 
@@ -623,49 +484,67 @@ const places = [
     name: "Icecream Factory",
     icon: "🍦",
     x: 250,
-    y: 530
+    y: 530,
+    file: "./icecream.jpeg",
+    caption: "i miss being here it was so fun also we kissed for the first time so magical"
   },
   {
     name: "Echoes Cafe",
     icon: "🍣",
     x: 620,
-    y: 530
+    y: 530,
+    file: "./echoes.jpeg",
+    caption: "well go here soon again for the sushi it was soooo yum"
   },
   {
     name: "Cinema",
     icon: "🎬",
     x: 1060,
-    y: 520
+    y: 520,
+    file: "./cinema.jpeg",
+    caption: "the odyssey is my fav film of all time"
   },
   {
     name: "Pavni's Shop",
     icon: "🎀",
     x: 1415,
-    y: 535
+    y: 535,
+    file: "./shop.jpeg",
+    caption: "coming here just to see you for 5 minutes was alwayss so cute"
   },
   {
     name: "Manish Mart",
     icon: "🛒",
     x: 460,
-    y: 725
+    y: 725,
+    file: "./mart.mp4",
+    caption: "stop rem thr video we recorded and never did anything ab it 🤣"
   },
   {
     name: "College",
     icon: "📚",
     x: 1190,
-    y: 725
+    y: 725,
+    file: "./college.jpeg",
+    caption: "i loved being at your college it was so fun baby"
   },
   {
     name: "KFC",
     icon: "🍗",
     x: 250,
-    y: 890
+    y: 890,
+    file: "./kfc.jpeg",
+    caption: "i miss that dog also this picture is so cute"
   }
 ];
 
 const world = document.getElementById("world");
 const viewport = document.getElementById("viewport");
 const playerElement = document.getElementById("player");
+
+const image = document.getElementById("memoryImage");
+const video = document.getElementById("memoryVideo");
+const mediaError = document.getElementById("mediaError");
 
 let player = {
   x: 830,
@@ -679,7 +558,7 @@ let keys = {};
 
 try {
   const saved = JSON.parse(
-    localStorage.getItem("littleTownMemories") || "[]"
+    localStorage.getItem("anniversaryTownV3") || "[]"
   );
 
   visited = new Set(
@@ -693,15 +572,12 @@ try {
 function startGame() {
 
   document.getElementById("intro").hidden = true;
-
   document.getElementById("game").hidden = false;
 
   playing = true;
 
   createMarkers();
-
   updateCounter();
-
   drawWorld();
 
 }
@@ -720,7 +596,6 @@ function createMarkers() {
     marker.className = "marker";
 
     marker.style.left = p.x + "px";
-
     marker.style.top = p.y + "px";
 
     marker.textContent = visited.has(p.name)
@@ -753,22 +628,13 @@ function createMarkers() {
   heartMarker.className = "marker";
 
   heartMarker.style.left = "830px";
-
   heartMarker.style.top = "245px";
 
   heartMarker.textContent = visited.size === 7
     ? "❤️"
     : "🔒";
 
-  heartMarker.onclick = function() {
-
-    if (visited.size === 7) {
-      openHeart();
-    } else {
-      toast("Collect all seven memories first!");
-    }
-
-  };
+  heartMarker.onclick = openHeart;
 
   world.appendChild(heartMarker);
 
@@ -805,7 +671,6 @@ function drawWorld() {
     scale + ")";
 
   playerElement.style.left = player.x + "px";
-
   playerElement.style.top = player.y + "px";
 
   const nearby = nearestPlace();
@@ -867,6 +732,8 @@ function enterNearest() {
 }
 
 
+/* SHOW THE ACTUAL MEMORY AT EACH LOCATION */
+
 function openRoom(p) {
 
   currentPlace = p;
@@ -878,6 +745,28 @@ function openRoom(p) {
   document.getElementById("roomIcon").textContent =
     p.icon;
 
+  document.getElementById("memoryCaption").textContent =
+    p.caption;
+
+  video.pause();
+
+  image.hidden = true;
+  video.hidden = true;
+  mediaError.hidden = true;
+
+  if (p.file.endsWith(".mp4")) {
+
+    video.src = p.file;
+    video.hidden = false;
+    video.load();
+
+  } else {
+
+    image.src = p.file;
+    image.hidden = false;
+
+  }
+
   const button = document.getElementById("collect");
 
   button.textContent = visited.has(p.name)
@@ -886,9 +775,36 @@ function openRoom(p) {
 
   button.disabled = visited.has(p.name);
 
-  document.getElementById("room").hidden = false;
+  const room = document.getElementById("room");
+
+  room.hidden = false;
+  room.scrollTop = 0;
 
 }
+
+
+image.addEventListener("error", function() {
+
+  if (!currentPlace || image.hidden) return;
+
+  mediaError.textContent =
+    "Could not load " + currentPlace.file;
+
+  mediaError.hidden = false;
+
+});
+
+
+video.addEventListener("error", function() {
+
+  if (!currentPlace || video.hidden) return;
+
+  mediaError.textContent =
+    "Could not load " + currentPlace.file;
+
+  mediaError.hidden = false;
+
+});
 
 
 function collectMemory() {
@@ -899,7 +815,7 @@ function collectMemory() {
 
   try {
     localStorage.setItem(
-      "littleTownMemories",
+      "anniversaryTownV3",
       JSON.stringify([...visited])
     );
   } catch(e) {}
@@ -910,12 +826,11 @@ function collectMemory() {
   document.getElementById("collect").disabled = true;
 
   updateCounter();
-
   createMarkers();
 
   if (visited.size === 7) {
 
-    toast("Aahan's Heart is unlocked! ❤️");
+    toast("Aahan's Heart is now unlocked! ❤️");
 
   } else {
 
@@ -938,6 +853,8 @@ function updateCounter() {
 
 
 function closeRoom() {
+
+  video.pause();
 
   currentPlace = null;
 
@@ -963,17 +880,12 @@ function openHeart() {
   const heart = document.getElementById("heart");
 
   heart.hidden = false;
-
   heart.scrollTop = 0;
 
 }
 
 
 function closeHeart() {
-
-  document.querySelectorAll("video").forEach(
-    video => video.pause()
-  );
 
   document.getElementById("heart").hidden = true;
 
@@ -987,7 +899,6 @@ function toast(message) {
   const element = document.getElementById("toast");
 
   element.textContent = message;
-
   element.hidden = false;
 
   clearTimeout(toastTimer);
@@ -1016,6 +927,12 @@ const keyboard = {
 window.addEventListener("keydown", function(e) {
 
   if (!playing) return;
+
+  if (e.key === "Escape") {
+    closeRoom();
+    closeHeart();
+    return;
+  }
 
   if (!document.getElementById("room").hidden) return;
 
@@ -1125,7 +1042,6 @@ function loop(time) {
       const length = Math.hypot(dx, dy);
 
       player.x += dx / length * 210 * dt;
-
       player.y += dy / length * 210 * dt;
 
       player.x = Math.max(
@@ -1148,25 +1064,6 @@ function loop(time) {
 }
 
 requestAnimationFrame(loop);
-
-
-document.querySelectorAll(".memory").forEach(
-  memory => {
-
-    memory.addEventListener("toggle", function() {
-
-      if (!memory.open) {
-
-        memory.querySelectorAll("video").forEach(
-          video => video.pause()
-        );
-
-      }
-
-    });
-
-  }
-);
 
 </script>
 
