@@ -2829,5 +2829,944 @@ requestAnimationFrame(cafeEndingAnimation);
 
 </script>
  
+<style>
+
+#extraGame{
+ position:fixed;
+ inset:0;
+ z-index:150;
+ overflow:auto;
+ background:#e8dff0;
+ padding:15px;
+}
+
+#extraPanel{
+ max-width:680px;
+ margin:auto;
+ padding:18px;
+ background:#fff9ed;
+ border:4px double #b59acb;
+ border-radius:20px;
+}
+
+#extraCanvas{
+ width:100%;
+ height:auto;
+ border:4px solid #b59acb;
+ border-radius:12px;
+ image-rendering:pixelated;
+}
+
+#extraButtons{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:10px;
+ margin:18px 0;
+}
+
+#extraMessage{
+ min-height:45px;
+ padding:8px;
+}
+
+</style>
+
+<section id="extraGame" hidden>
+
+ <div id="extraPanel">
+
+  <p>🌻 ♡ 🌻</p>
+
+  <h1 id="extraTitle"></h1>
+
+  <canvas id="extraCanvas"
+   width="640"
+   height="360">
+  </canvas>
+
+  <p id="extraMessage"></p>
+
+  <div id="extraButtons"></div>
+
+  <button id="extraExit">
+   Back to our little town ♡
+  </button>
+
+ </div>
+
+</section>
+
+<script>
+
+(function(){
+
+const c=$("extraCanvas").getContext("2d");
+
+let active=false;
+let mode="";
+let particles=[];
+let recording=false;
+let recordStart=0;
+let recordLength=0;
+let poseUntil=0;
+let sushiA=0;
+let sushiP=0;
+let giftStart=0;
+let heartCount=0;
+
+/* LOCATION HANDLER */
+
+const oldOpenPlace=openPlace;
+
+openPlace=function(p){
+
+ if(joined && p){
+
+  const locations={
+   "Manish Mart":"camera",
+   "Echoes Cafe":"sushi",
+   "College":"college",
+   "Pavni's Shop":"shop"
+  };
+
+  if(locations[p[0]]){
+
+   openExtra(locations[p[0]]);
+   return;
+
+  }
+
+ }
+
+ oldOpenPlace(p);
+
+};
+
+/* DRAWING HELPERS */
+
+function r(color,x,y,w,h){
+
+ rect(c,color,x,y,w,h);
+
+}
+
+function txt(text,x,y,size=24,color="#654d78"){
+
+ c.font=size+"px Georgia";
+ c.fillStyle=color;
+ c.textAlign="center";
+ c.fillText(text,x,y);
+
+}
+
+function emoji(text,x,y,size=28){
+
+ c.font=size+"px sans-serif";
+ c.textAlign="center";
+ c.fillText(text,x,y);
+
+}
+
+function button(text,action){
+
+ const b=document.createElement("button");
+
+ b.textContent=text;
+ b.onclick=action;
+
+ $("extraButtons").append(b);
+
+ return b;
+
+}
+
+function message(text){
+
+ $("extraMessage").textContent=text;
+
+}
+
+function hearts(x,y,count=8){
+
+ for(let i=0;i<count;i++){
+
+  particles.push({
+
+   x:x+Math.random()*70-35,
+   y:y+Math.random()*20,
+   life:1,
+   speed:.5+Math.random()*1.5,
+   size:15+Math.random()*15
+
+  });
+
+ }
+
+}
+
+function drawHearts(){
+
+ particles.forEach(p=>{
+
+  p.y-=p.speed;
+  p.life-=.009;
+
+  c.globalAlpha=Math.max(0,p.life);
+
+  txt("♡",p.x,p.y,p.size,"#d778a6");
+
+ });
+
+ c.globalAlpha=1;
+
+ particles=particles.filter(p=>p.life>0);
+
+}
+
+/* OPEN MINI-GAME */
+
+function openExtra(type){
+
+ closeRoom();
+ clearKeys();
+
+ current={extraGame:true};
+
+ active=true;
+ mode=type;
+
+ particles=[];
+ recording=false;
+ recordStart=0;
+ recordLength=0;
+ poseUntil=0;
+ sushiA=0;
+ sushiP=0;
+ giftStart=0;
+ heartCount=0;
+
+ $("extraButtons").replaceChildren();
+ $("extraGame").hidden=false;
+ $("extraGame").scrollTop=0;
+
+ if(mode==="camera")setupCamera();
+ if(mode==="sushi")setupSushi();
+ if(mode==="college")setupCollege();
+ if(mode==="shop")setupShop();
+
+}
+
+$("extraExit").onclick=function(){
+
+ active=false;
+ recording=false;
+
+ $("extraGame").hidden=true;
+
+ current=null;
+ moviePlaying=false;
+
+ clearKeys();
+
+};
+
+/* =================================
+   MANISH MART CAMERA GAME
+   ================================= */
+
+function setupCamera(){
+
+ $("extraTitle").textContent=
+ "Manish Mart Camcorder";
+
+ message("Ready to record another memory?");
+
+ const recordButton=button(
+  "🔴 Start recording",
+  function(){
+
+   if(!recording){
+
+    recording=true;
+    recordStart=performance.now();
+
+    recordButton.textContent=
+     "■ Stop recording";
+
+    message("Recording our little memory...");
+
+   }else{
+
+    recordLength=
+     performance.now()-recordStart;
+
+    recording=false;
+
+    recordButton.textContent=
+     "🔴 Record again";
+
+    message("Memory recorded ♡");
+
+    hearts(320,130,15);
+
+   }
+
+  }
+ );
+
+ button("Pose together ♡",()=>{
+
+  poseUntil=performance.now()+2200;
+
+  hearts(320,125);
+
+  message("Smile for the camera!");
+
+ });
+
+ button("Wave at the camera",()=>{
+
+  poseUntil=performance.now()+2200;
+
+  hearts(200,150,4);
+  hearts(440,150,4);
+
+  message("Hello, camera!");
+
+ });
+
+}
+
+function drawCamera(time){
+
+ r("#c5b6a4",0,0,640,360);
+
+ /* Supermarket shelves */
+
+ for(let row=0;row<3;row++){
+
+  const y=35+row*78;
+
+  r("#eee1ce",20,y,600,65);
+  r("#967b68",20,y+65,600,8);
+
+  for(let i=0;i<18;i++){
+
+   const colors=[
+    "#d9a3ad",
+    "#9bb8a0",
+    "#e5c784",
+    "#b1a0d0"
+   ];
+
+   r(colors[(i+row)%4],
+    30+i*32,y+15,22,45);
+
+   r("#fff5df",
+    33+i*32,y+28,16,12);
+
+  }
+
+ }
+
+ r("#c9bcb2",0,285,640,75);
+
+ /* Store sign */
+
+ r("#fff9ed",190,15,260,42);
+
+ txt("MANISH MART",320,44,25);
+
+ const posing=time<poseUntil;
+
+ /* Both characters face the camera */
+
+ drawPerson(
+  c,220,320,"aahan",
+  time,posing,1,3.3
+ );
+
+ drawPerson(
+  c,420,320,"pavni",
+  time,posing,1,3.3
+ );
+
+ if(posing){
+
+  emoji("♡",220,92,38);
+  emoji("♡",420,92,38);
+
+ }
+
+ /* Camera viewfinder */
+
+ c.strokeStyle="#ffffff";
+ c.lineWidth=4;
+
+ const corners=[
+  [20,20,1,1],
+  [620,20,-1,1],
+  [20,340,1,-1],
+  [620,340,-1,-1]
+ ];
+
+ corners.forEach(([x,y,dx,dy])=>{
+
+  c.beginPath();
+
+  c.moveTo(x+dx*35,y);
+  c.lineTo(x,y);
+  c.lineTo(x,y+dy*35);
+
+  c.stroke();
+
+ });
+
+ /* Recording indicator */
+
+ r("#292333",28,27,105,30);
+
+ if(recording && time%1000<700){
+
+  r("#ed5353",38,36,13,13);
+
+ }
+
+ txt(
+  recording?"REC":"STBY",
+  90,49,17,"#ffffff"
+ );
+
+ const duration=recording
+  ?Math.max(0,time-recordStart)
+  :recordLength;
+
+ const seconds=Math.floor(duration/1000);
+
+ const clock=
+  String(Math.floor(seconds/60)).padStart(2,"0")
+  +":"+
+  String(seconds%60).padStart(2,"0");
+
+ r("#292333",500,27,105,30);
+
+ txt(clock,552,49,18,"#ffffff");
+
+ /* Battery indicator */
+
+ r("#ffffff",555,315,40,17);
+ r("#ffffff",595,320,5,7);
+ r("#78ad83",559,319,31,9);
+
+ drawHearts();
+
+}
+
+/* =================================
+   ECHOES CAFE SUSHI GAME
+   ================================= */
+
+function setupSushi(){
+
+ $("extraTitle").textContent=
+ "Our Sushi Date 🍣";
+
+ message("Enjoy some sushi together!");
+
+ button("Aahan eats sushi 🍣",()=>{
+
+  sushiA=performance.now()+1700;
+
+  hearts(190,140,4);
+
+  message("Yummy sushi!");
+
+ });
+
+ button("Pavni eats sushi 🍣",()=>{
+
+  sushiP=performance.now()+1700;
+
+  hearts(450,140,4);
+
+  message("Sushi date ♡");
+
+ });
+
+ button("Share sushi ♡",()=>{
+
+  sushiA=performance.now()+1700;
+  sushiP=performance.now()+1700;
+
+  hearts(320,150,10);
+
+  message("Sushi tastes better together.");
+
+ });
+
+}
+
+function drawSushi(time){
+
+ r("#dbe4d2",0,0,640,360);
+
+ r("#bda38c",0,270,640,90);
+
+ /* Wooden wall panels */
+
+ for(let i=0;i<640;i+=80){
+
+  r("#c4d1ba",i,0,3,270);
+
+ }
+
+ /* Cafe window */
+
+ r("#fff5df",30,35,150,130);
+ r("#a9ceda",40,45,130,110);
+
+ r("#fff5df",102,45,7,110);
+ r("#fff5df",40,97,130,7);
+
+ /* Cafe sign */
+
+ r("#fff9ed",220,25,360,65);
+
+ txt("ECHOES CAFE",400,65,28);
+
+ /* Hanging lights */
+
+ for(let i=0;i<3;i++){
+
+  const x=240+i*150;
+
+  r("#866e5c",x,0,3,105);
+  r("#d7ba79",x-20,105,43,15);
+
+ }
+
+ /* Seats */
+
+ r("#8fa88b",120,205,145,85);
+ r("#8fa88b",375,205,145,85);
+
+ drawPerson(
+  c,195,280,"aahan",
+  time,false,1,2.3,
+  time<sushiA?"sushi":""
+ );
+
+ drawPerson(
+  c,445,280,"pavni",
+  time,false,-1,2.3,
+  time<sushiP?"sushi":""
+ );
+
+ /* Sushi table */
+
+ r("#99785f",235,240,170,18);
+ r("#795e4e",250,258,12,70);
+ r("#795e4e",378,258,12,70);
+
+ r("#fff9ed",258,224,124,14);
+
+ emoji("🍣",275,232,26);
+ emoji("🍣",320,232,26);
+ emoji("🍣",365,232,26);
+
+ emoji("🍵",245,245,23);
+ emoji("🍵",395,245,23);
+
+ drawPenguin(c,320,345,time,false,1);
+
+ drawHearts();
+
+}
+
+/* =================================
+   COLLEGE FOOTBALL FIELD
+   ================================= */
+
+function setupCollege(){
+
+ $("extraTitle").textContent=
+ "Our Little College Memory";
+
+ message("Sitting together, watching the field.");
+
+ button("Send a heart ♡",()=>{
+
+  heartCount++;
+
+  hearts(245,205,4);
+  hearts(395,205,4);
+
+  message("Little moments together ♡");
+
+ });
+
+ $("extraCanvas").onclick=function(){
+
+  if(active && mode==="college"){
+
+   hearts(245,205,4);
+   hearts(395,205,4);
+
+  }
+
+ };
+
+}
+
+/* Draw characters from behind */
+
+function rearPerson(x,y,girl){
+
+ c.save();
+
+ c.translate(x,y);
+ c.scale(2.5,2.5);
+
+ const hair=girl?"#60402d":"#302a30";
+ const shirt=girl?"#b59acb":"#777d94";
+
+ /* Seated legs */
+
+ r("#414659",-13,-5,12,10);
+ r("#414659",2,-5,12,10);
+
+ /* Body */
+
+ r(shirt,-15,-30,30,29);
+
+ /* Arms */
+
+ r(shirt,-21,-27,7,21);
+ r(shirt,14,-27,7,21);
+
+ r("#efc3a0",-21,-8,7,7);
+ r("#efc3a0",14,-8,7,7);
+
+ /* Back of head */
+
+ r(hair,-16,-55,32,29);
+ r(hair,-12,-60,24,8);
+
+ if(girl){
+
+  /* Long hair and purple bow */
+
+  r(hair,-16,-32,32,20);
+  r("#c7a4df",-9,-43,8,8);
+  r("#c7a4df",3,-43,8,8);
+  r("#e5c8f2",-2,-41,6,5);
+
+ }else{
+
+  r(hair,-12,-62,9,8);
+  r(hair,1,-64,8,10);
+
+ }
+
+ c.restore();
+
+}
+
+function drawCollege(time){
+
+ /* Sky */
+
+ r("#b9d6e6",0,0,640,145);
+
+ /* Sun */
+
+ r("#fff1b5",500,30,42,42);
+
+ /* Clouds */
+
+ r("#fff9ed",70,35,100,18);
+ r("#fff9ed",95,20,45,20);
+
+ r("#fff9ed",340,50,110,18);
+ r("#fff9ed",365,35,55,20);
+
+ /* Distant trees */
+
+ for(let i=0;i<15;i++){
+
+  const x=i*47;
+
+  r("#82755f",x+15,110,7,40);
+  r("#77966e",x,85,37,45);
+  r("#91ad81",x+5,72,27,30);
+
+ }
+
+ /* Empty football field */
+
+ r("#91b47e",0,145,640,215);
+
+ for(let i=0;i<5;i++){
+
+  r("#a0c18c",0,145+i*45,640,22);
+
+ }
+
+ /* Perspective field markings */
+
+ c.strokeStyle="#f7f5df";
+ c.lineWidth=3;
+
+ c.beginPath();
+
+ c.moveTo(190,150);
+ c.lineTo(25,285);
+
+ c.moveTo(450,150);
+ c.lineTo(615,285);
+
+ c.moveTo(25,285);
+ c.lineTo(615,285);
+
+ c.moveTo(190,150);
+ c.lineTo(450,150);
+
+ c.stroke();
+
+ /* Centre circle */
+
+ c.beginPath();
+ c.ellipse(320,205,65,22,0,0,Math.PI*2);
+ c.stroke();
+
+ /* Distant goal */
+
+ c.strokeStyle="#ffffff";
+ c.lineWidth=4;
+
+ c.strokeRect(270,120,100,32);
+
+ c.lineWidth=1;
+
+ for(let x=280;x<370;x+=10){
+
+  c.beginPath();
+  c.moveTo(x,120);
+  c.lineTo(x,152);
+  c.stroke();
+
+ }
+
+ /* Foreground sitting area */
+
+ r("#c4b9a7",0,285,640,75);
+
+ r("#a78b75",110,300,420,16);
+ r("#876d5c",130,316,15,44);
+ r("#876d5c",495,316,15,44);
+
+ /* Rear-view characters */
+
+ rearPerson(245,310,false);
+ rearPerson(395,310,true);
+
+ drawPenguin(c,320,350,time,false,1);
+
+ drawHearts();
+
+}
+
+/* =================================
+   PAVNI'S SHOP CHOCOLATE GIFT
+   ================================= */
+
+function setupShop(){
+
+ $("extraTitle").textContent=
+ "Pavni's Little Shop ♡";
+
+ message("A little surprise from the shop.");
+
+ button("Give Aahan a chocolate 🍫",()=>{
+
+  giftStart=performance.now();
+
+  message("A chocolate for Aahan ♡");
+
+  hearts(320,140,10);
+
+ });
+
+ button("Replay",()=>{
+
+  giftStart=0;
+  particles=[];
+
+  message("A little surprise from the shop.");
+
+ });
+
+}
+
+function drawShop(time){
+
+ r("#e9d7ed",0,0,640,360);
+
+ r("#c4ad97",0,280,640,80);
+
+ /* Shop sign */
+
+ r("#fff9ed",160,20,320,65);
+
+ txt("PAVNI'S SHOP",320,60,28);
+
+ /* Shelves */
+
+ for(let row=0;row<3;row++){
+
+  const y=100+row*52;
+
+  r("#fff5df",25,y,175,45);
+  r("#a98bb6",25,y+45,175,7);
+
+  r("#fff5df",440,y,175,45);
+  r("#a98bb6",440,y+45,175,7);
+
+  for(let i=0;i<5;i++){
+
+   r("#b18bc7",35+i*31,y+8,22,30);
+
+   r("#d6b8a1",450+i*31,y+8,22,30);
+
+   r("#fff9ed",39+i*31,y+16,14,8);
+
+   r("#fff9ed",454+i*31,y+16,14,8);
+
+  }
+
+ }
+
+ const elapsed=giftStart
+  ?Math.max(0,time-giftStart)
+  :0;
+
+ const progress=giftStart
+  ?Math.min(1,elapsed/1800)
+  :0;
+
+ /* Aahan approaches the counter */
+
+ const ax=160+progress*55;
+
+ drawPerson(
+  c,ax,300,"aahan",
+  time,progress>0 && progress<1,
+  1,2.4
+ );
+
+ /* Pavni behind the counter */
+
+ drawPerson(
+  c,425,270,"pavni",
+  time,false,-1,2.4
+ );
+
+ /* Shop counter */
+
+ r("#b18bc7",340,240,250,65);
+ r("#d8c0e6",330,230,270,15);
+
+ r("#fff5df",360,255,210,30);
+
+ txt("♡",465,279,25);
+
+ /* Chocolate travels across counter */
+
+ if(giftStart){
+
+  const transfer=Math.min(
+   1,
+   Math.max(0,(elapsed-1800)/1200)
+  );
+
+  const chocolateX=405-transfer*170;
+
+  const chocolateY=
+   195-Math.sin(transfer*Math.PI)*35;
+
+  emoji(
+   "🍫",
+   chocolateX,
+   chocolateY,
+   35
+  );
+
+  if(elapsed>3000){
+
+   txt("Thank you! ♡",215,115,22);
+
+   if(elapsed<3200){
+
+    hearts(215,140,1);
+
+   }
+
+  }
+
+ }else{
+
+  emoji("🍫",395,225,30);
+
+ }
+
+ drawPenguin(c,310,345,time,false,1);
+
+ drawHearts();
+
+}
+
+/* =================================
+   SAFE ANIMATION LOOP
+   ================================= */
+
+function extraFrame(time){
+
+ requestAnimationFrame(extraFrame);
+
+ if(!active)return;
+
+ try{
+
+  c.setTransform(1,0,0,1,0,0);
+  c.globalAlpha=1;
+
+  c.clearRect(0,0,640,360);
+
+  if(mode==="camera")drawCamera(time);
+  if(mode==="sushi")drawSushi(time);
+  if(mode==="college")drawCollege(time);
+  if(mode==="shop")drawShop(time);
+
+ }catch(error){
+
+  console.error("Mini-game error:",error);
+
+  active=false;
+
+  message(
+   "Please return to town and try again."
+  );
+
+ }
+
+}
+
+requestAnimationFrame(extraFrame);
+
+})();
+
+</script>
+
 </body>
 </html>
