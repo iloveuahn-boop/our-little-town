@@ -5589,5 +5589,372 @@ requestAnimationFrame(dreamFrame);
 })();
 </script>
 
+<script>
+(function(){
+
+ const canvas=document.getElementById("dreamCanvas");
+
+ if(!canvas)return;
+
+ const context=canvas.getContext("2d");
+ const originalRect=rect;
+
+ let drawingBori=false;
+
+ rect=function(c,color,x,y,w,h){
+
+  const isBoriScene=
+   c===context &&
+   $("dreamTitle").textContent==="Playtime with Bori";
+
+  if(isBoriScene){
+
+   /* Detect the original dog sprite */
+
+   if(color==="#c4a38a" &&
+      x===-24 && y===-28 &&
+      w===48 && h===28){
+
+    drawingBori=true;
+
+    c.save();
+
+    drawPenguin(
+     c,0,0,performance.now(),true,1
+    );
+
+    c.restore();
+
+    return;
+
+   }
+
+   if(drawingBori){
+
+    /* Skip the remaining dog graphics */
+
+    if(color==="#b59acb" &&
+       x===-16 && y===-13 &&
+       w===32 && h===5){
+
+     drawingBori=false;
+
+    }
+
+    return;
+
+   }
+
+  }
+
+  return originalRect(c,color,x,y,w,h);
+
+ };
+
+})();
+</script>
+
+<script>
+(function(){
+
+ const canvas=document.getElementById("dreamCanvas");
+ const actions=document.getElementById("dreamActions");
+ const title=document.getElementById("dreamTitle");
+
+ if(!canvas || !actions || !title)return;
+
+ const c=canvas.getContext("2d");
+
+ let start=0;
+ let active=false;
+
+ function addGoodnightButton(){
+
+  if(title.textContent!=="A Cozy Evening"){
+
+   active=false;
+   return;
+
+  }
+
+  if(document.getElementById("goodnightButton"))return;
+
+  const b=document.createElement("button");
+
+  b.id="goodnightButton";
+  b.textContent="Goodnight together ♡";
+
+  b.onclick=function(){
+
+   start=performance.now();
+   active=true;
+
+   document.getElementById(
+    "dreamMessage"
+   ).textContent="A peaceful night together ♡";
+
+  };
+
+  actions.prepend(b);
+
+ }
+
+ const observer=new MutationObserver(
+  addGoodnightButton
+ );
+
+ observer.observe(actions,{
+  childList:true
+ });
+
+ addGoodnightButton();
+
+ function drawGoodnight(time){
+
+  requestAnimationFrame(drawGoodnight);
+
+  if(!active)return;
+
+  if(
+   document.getElementById("dreamWorld").hidden ||
+   title.textContent!=="A Cozy Evening"
+  ){
+
+   active=false;
+   return;
+
+  }
+
+  const elapsed=Math.max(0,time-start);
+
+  if(elapsed>15000){
+
+   active=false;
+   return;
+
+  }
+
+  c.save();
+
+  c.setTransform(1,0,0,1,0,0);
+
+  /* Moonlit bedroom */
+
+  rect(c,"#b8a7ce",0,0,800,480);
+  rect(c,"#a58b83",0,340,800,140);
+
+  /* Wooden floor */
+
+  for(let i=0;i<800;i+=65){
+
+   rect(c,"#947b77",i,340,2,140);
+
+  }
+
+  /* Night window */
+
+  rect(c,"#89739f",55,40,190,170);
+  rect(c,"#353c62",65,50,170,150);
+
+  c.fillStyle="#fff1c6";
+
+  c.beginPath();
+  c.arc(190,90,25,0,Math.PI*2);
+  c.fill();
+
+  c.fillStyle="#353c62";
+
+  c.beginPath();
+  c.arc(201,82,24,0,Math.PI*2);
+  c.fill();
+
+  /* Twinkling stars */
+
+  for(let i=0;i<18;i++){
+
+   c.globalAlpha=
+    .4+Math.abs(Math.sin(time/700+i))*.6;
+
+   c.fillStyle="#fff4d5";
+
+   c.fillRect(
+    75+(i*37)%145,
+    60+(i*29)%125,
+    3,3
+   );
+
+  }
+
+  c.globalAlpha=1;
+
+  rect(c,"#e0cde8",145,50,7,150);
+  rect(c,"#e0cde8",65,120,170,7);
+
+  /* Curtains */
+
+  rect(c,"#9176b0",42,35,30,185);
+  rect(c,"#9176b0",230,35,30,185);
+
+  /* Bed */
+
+  rect(c,"#806597",195,185,410,235);
+  rect(c,"#ad92c4",210,175,380,85);
+  rect(c,"#fff1df",215,235,370,165);
+
+  /* Pillows */
+
+  rect(c,"#e3cce8",230,240,150,65);
+  rect(c,"#e3cce8",420,240,150,65);
+
+  /* Characters move closer */
+
+  const approach=Math.min(1,elapsed/1800);
+
+  const ax=310+approach*55;
+  const px=490-approach*55;
+
+  drawPerson(
+   c,ax,350,"aahan",
+   time,false,1,2
+  );
+
+  drawPerson(
+   c,px,350,"pavni",
+   time,false,-1,2
+  );
+
+  /* Cozy lavender blanket */
+
+  const blanketY=
+   315-Math.min(1,elapsed/4000)*35;
+
+  rect(c,"#aa8fc5",215,blanketY,
+   370,400-blanketY);
+
+  rect(c,"#d8bfe7",215,blanketY,370,10);
+
+  /* Blanket pattern */
+
+  c.font="20px Georgia";
+  c.textAlign="center";
+  c.fillStyle="#e9d8f1";
+
+  for(let x=240;x<580;x+=40){
+
+   c.fillText("♡",x,370);
+
+  }
+
+  /* Bedside tables and lamps */
+
+  [125,620].forEach(x=>{
+
+   rect(c,"#9b806f",x,325,65,65);
+   rect(c,"#786579",x+30,270,5,55);
+
+   rect(c,"#e8c990",x+10,245,45,35);
+
+   const glow=Math.max(
+    .05,.22-elapsed/80000
+   );
+
+   c.globalAlpha=glow;
+   c.fillStyle="#ffe5a5";
+
+   c.beginPath();
+   c.arc(x+32,265,65,0,Math.PI*2);
+   c.fill();
+
+   c.globalAlpha=1;
+
+  });
+
+  /* Brief goodnight kiss symbol */
+
+  if(elapsed>1800 && elapsed<3000){
+
+   c.fillStyle="#f1a7c5";
+   c.font="48px Georgia";
+
+   c.fillText("♡",400,190);
+
+  }
+
+  /* Floating hearts */
+
+  if(elapsed>1800){
+
+   for(let i=0;i<15;i++){
+
+    const phase=
+     ((elapsed+i*240)%3500)/3500;
+
+    const x=
+     400+Math.sin(i*2.4+phase)*110;
+
+    const y=265-phase*150;
+
+    c.globalAlpha=
+     Math.sin(phase*Math.PI)*.8;
+
+    c.fillStyle=
+     i%2?"#efb4d1":"#dfc4ef";
+
+    c.font=(18+i%4*5)+"px Georgia";
+
+    c.fillText("♡",x,y);
+
+   }
+
+  }
+
+  c.globalAlpha=1;
+
+  /* Bori's tiny sleeping bed */
+
+  rect(c,"#8d75a8",350,425,100,35);
+  rect(c,"#dfc8eb",355,425,90,12);
+
+  drawPenguin(c,400,445,time,false,1);
+
+  c.fillStyle="#fff1df";
+  c.font="18px Georgia";
+
+  c.fillText("z",430,410);
+  c.fillText("z",443,398);
+
+  /* Nighttime lighting */
+
+  c.globalAlpha=
+   Math.min(.25,elapsed/45000);
+
+  c.fillStyle="#29233e";
+  c.fillRect(0,0,800,480);
+
+  c.globalAlpha=1;
+
+  /* Ending message */
+
+  if(elapsed>10000){
+
+   c.font="27px Georgia";
+   c.fillStyle="#fff1e8";
+
+   c.fillText(
+    "Goodnight, sweet dreams ♡",
+    400,65
+   );
+
+  }
+
+  c.restore();
+
+ }
+
+ requestAnimationFrame(drawGoodnight);
+
+})();
+</script>
+
 </body>
 </html>
