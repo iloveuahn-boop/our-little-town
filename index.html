@@ -2562,6 +2562,161 @@ function drawKfc(time){
 requestAnimationFrame(drawKfc);
 
 </script>
+<script>
 
+/* ANIMATED CAFE ENDING */
+
+let cafeEndingStart = 0;
+
+/* Remove the photograph from the reward */
+
+const cafeReward = $("finalMemory");
+
+cafeReward.innerHTML = `
+ <h2>Where it all began ♡</h2>
+ <p>Happy six months, Pavni!</p>
+ <button id="replayCafeNew">
+  Replay our memory ♡
+ </button>
+`;
+
+/* Detect when all ten hearts are collected */
+
+const oldCafeInteraction = cafeInteraction;
+
+cafeInteraction = function(action,message){
+
+ oldCafeInteraction(action,message);
+
+ if(cafeHearts === 10 && !cafeEndingStart){
+
+  cafeEndingStart = performance.now();
+
+  $("finalMemory").hidden = true;
+
+  $("cafeMessage").textContent =
+   "Where it all began ♡";
+
+ }
+
+};
+
+/* Reset the animation when replaying */
+
+const oldResetCafe = resetCafe;
+
+resetCafe = function(){
+
+ oldResetCafe();
+
+ cafeEndingStart = 0;
+
+};
+
+$("replayCafeNew").onclick = resetCafe;
+
+/* Animated ending */
+
+function cafeEndingAnimation(time){
+
+ if(cafeActive && cafeEndingStart){
+
+  const c = cafeContext;
+
+  const elapsed = time - cafeEndingStart;
+
+  const progress = Math.min(1,elapsed/1800);
+
+  /* Lavender background */
+
+  rect(c,"#e5d5ef",0,0,640,360);
+
+  rect(c,"#c9ab91",0,270,640,90);
+
+  /* Cafe sign */
+
+  rect(c,"#fff9ed",170,25,300,60);
+
+  c.fillStyle = "#9275aa";
+  c.font = "26px Georgia";
+  c.textAlign = "center";
+
+  c.fillText("Ice Cream Factory",320,63);
+
+  /* Characters move closer */
+
+  const ax = 205 + progress*81;
+  const px = 435 - progress*81;
+
+  drawPerson(
+   c,ax,275,"aahan",
+   time,false,1,2.2
+  );
+
+  drawPerson(
+   c,px,275,"pavni",
+   time,false,-1,2.2
+  );
+
+  /* A brief symbolic first-kiss moment */
+
+  if(progress >= 1){
+
+   c.fillStyle = "#d78ba9";
+   c.font = "48px Georgia";
+   c.fillText("♡",320,135);
+
+   /* Floating hearts and sparkles */
+
+   for(let i=0;i<12;i++){
+
+    const phase =
+     ((elapsed+i*280)%2400)/2400;
+
+    c.globalAlpha =
+     Math.sin(phase*Math.PI);
+
+    c.font = "25px Georgia";
+
+    c.fillText(
+     i%3===0?"✦":"♡",
+     320+Math.sin(i*2.4)*130,
+     190-phase*100
+    );
+
+   }
+
+   c.globalAlpha = 1;
+
+  }
+
+  /* Penguin celebrates */
+
+  drawPenguin(
+   c,
+   320,
+   340-Math.abs(Math.sin(time/180))*8,
+   time,
+   true,
+   1
+  );
+
+  /* Reveal replay button */
+
+  if(elapsed > 4500){
+
+   $("finalMemory").hidden = false;
+
+  }
+
+ }
+
+ requestAnimationFrame(cafeEndingAnimation);
+
+}
+
+requestAnimationFrame(cafeEndingAnimation);
+
+</script>
 </body>
 </html>
