@@ -1067,5 +1067,471 @@ requestAnimationFrame(loop);
 
 </script>
 
+<style>
+
+/* CHARACTER ANIMATIONS */
+
+#player {
+  width: 42px;
+  height: 58px;
+}
+
+#player .character-body {
+  transform-origin: center bottom;
+  animation: idleBreathing 2s ease-in-out infinite;
+}
+
+#player.walking .character-body {
+  animation: walkingBounce 0.32s infinite;
+}
+
+.left-leg, .right-leg,
+.left-arm, .right-arm {
+  transform-box: fill-box;
+  transform-origin: center top;
+}
+
+#player.walking .left-leg,
+#player.walking .right-arm {
+  animation: walkingLeg 0.4s ease-in-out infinite alternate;
+}
+
+#player.walking .right-leg,
+#player.walking .left-arm {
+  animation: walkingLeg 0.4s ease-in-out infinite alternate-reverse;
+}
+
+.character-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blinking 5s infinite;
+}
+
+@keyframes walkingLeg {
+  from { transform: rotate(-28deg); }
+  to { transform: rotate(28deg); }
+}
+
+@keyframes walkingBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes idleBreathing {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.97); }
+}
+
+@keyframes blinking {
+  0%, 44%, 48%, 100% { transform: scaleY(1); }
+  46% { transform: scaleY(0.1); }
+}
+
+
+/* BABY PENGUIN */
+
+#babyPenguin {
+  position: absolute;
+  width: 31px;
+  height: 37px;
+  transform: translate(-50%, -100%);
+  z-index: 4;
+  pointer-events: none;
+}
+
+#babyPenguin svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.penguin-body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: idleBreathing 2s infinite;
+}
+
+#babyPenguin.walking .penguin-body {
+  animation: penguinWaddle 0.35s infinite alternate;
+}
+
+.penguin-left-foot,
+.penguin-right-foot,
+.penguin-left-wing,
+.penguin-right-wing {
+  transform-box: fill-box;
+  transform-origin: center top;
+}
+
+#babyPenguin.walking .penguin-left-foot,
+#babyPenguin.walking .penguin-right-wing {
+  animation: walkingLeg 0.3s infinite alternate;
+}
+
+#babyPenguin.walking .penguin-right-foot,
+#babyPenguin.walking .penguin-left-wing {
+  animation: walkingLeg 0.3s infinite alternate-reverse;
+}
+
+@keyframes penguinWaddle {
+  from { transform: rotate(-7deg) translateY(0); }
+  to { transform: rotate(7deg) translateY(-2px); }
+}
+
+.penguin-heart {
+  position: absolute;
+  top: -17px;
+  left: 10px;
+  color: #e7a0b8;
+  font-size: 15px;
+  animation: floatingHeart 7s infinite;
+}
+
+@keyframes floatingHeart {
+  0%, 70%, 100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  80% {
+    opacity: 1;
+  }
+  95% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+</style>
+
+<script>
+
+/* REPLACE PAVNI'S CHARACTER */
+
+const animatedPlayer = document.getElementById("player");
+
+animatedPlayer.innerHTML = `
+<svg viewBox="0 0 42 58"
+     shape-rendering="crispEdges">
+
+  <ellipse cx="21" cy="55"
+           rx="15" ry="3" fill="#0003"/>
+
+  <g class="character-body">
+
+    <!-- Moving legs -->
+
+    <g class="left-leg">
+      <rect x="12" y="43" width="7"
+            height="10" fill="#f1c7a6"/>
+      <rect x="10" y="51" width="10"
+            height="5" fill="#745786"/>
+    </g>
+
+    <g class="right-leg">
+      <rect x="23" y="43" width="7"
+            height="10" fill="#f1c7a6"/>
+      <rect x="22" y="51" width="10"
+            height="5" fill="#745786"/>
+    </g>
+
+    <!-- Hair -->
+
+    <path d="M9 3 H33 V8 H37 V30
+             H5 V8 H9 Z"
+          fill="#60402d"/>
+
+    <rect x="8" y="15" width="5"
+          height="20" fill="#765039"/>
+
+    <rect x="30" y="15" width="5"
+          height="20" fill="#765039"/>
+
+    <!-- Face -->
+
+    <rect x="12" y="12" width="18"
+          height="17" fill="#f1c7a6"/>
+
+    <rect x="9" y="7" width="24"
+          height="7" fill="#60402d"/>
+
+    <rect x="12" y="12" width="7"
+          height="4" fill="#60402d"/>
+
+    <!-- Blinking eyes -->
+
+    <g class="character-eyes">
+      <rect x="15" y="18" width="3"
+            height="5" fill="#49332e"/>
+      <rect x="24" y="18" width="3"
+            height="5" fill="#49332e"/>
+    </g>
+
+    <!-- Blush -->
+
+    <rect x="12" y="24" width="5"
+          height="2" fill="#e6a2a2"/>
+
+    <rect x="26" y="24" width="5"
+          height="2" fill="#e6a2a2"/>
+
+    <rect x="19" y="26" width="4"
+          height="2" fill="#bb7777"/>
+
+    <!-- Lavender bow -->
+
+    <path d="M26 2 H34 V5 H39 V13
+             H32 V9 H27 V12 H22 V4 H26 Z"
+          fill="#c7a4df"/>
+
+    <rect x="29" y="5" width="5"
+          height="5" fill="#e5c8f2"/>
+
+    <!-- Swinging arms -->
+
+    <g class="left-arm">
+      <rect x="7" y="30" width="7"
+            height="7" fill="#b59acb"/>
+      <rect x="7" y="36" width="6"
+            height="9" fill="#f1c7a6"/>
+    </g>
+
+    <g class="right-arm">
+      <rect x="28" y="30" width="7"
+            height="7" fill="#b59acb"/>
+      <rect x="29" y="36" width="6"
+            height="9" fill="#f1c7a6"/>
+    </g>
+
+    <!-- Dress -->
+
+    <rect x="14" y="29" width="14"
+          height="10" fill="#b59acb"/>
+
+    <path d="M13 37 H29 V41 H33 V48
+             H9 V41 H13 Z"
+          fill="#b59acb"/>
+
+    <rect x="10" y="44" width="22"
+          height="3" fill="#d8bde9"/>
+
+    <rect x="14" y="36" width="14"
+          height="3" fill="#9576b2"/>
+
+    <rect x="19" y="31" width="4"
+          height="4" fill="#fff4dc"/>
+
+  </g>
+
+</svg>
+`;
+
+
+/* CREATE THE BABY PENGUIN */
+
+const babyPenguin = document.createElement("div");
+
+babyPenguin.id = "babyPenguin";
+
+babyPenguin.innerHTML = `
+<div class="penguin-heart">♡</div>
+
+<svg viewBox="0 0 34 40"
+     shape-rendering="crispEdges">
+
+  <ellipse cx="17" cy="37"
+           rx="13" ry="3" fill="#0003"/>
+
+  <g class="penguin-body">
+
+    <!-- Moving feet -->
+
+    <g class="penguin-left-foot">
+      <rect x="6" y="33" width="10"
+            height="5" fill="#eab260"/>
+    </g>
+
+    <g class="penguin-right-foot">
+      <rect x="19" y="33" width="10"
+            height="5" fill="#eab260"/>
+    </g>
+
+    <!-- Flapping wings -->
+
+    <g class="penguin-left-wing">
+      <rect x="1" y="18" width="7"
+            height="13" fill="#777986"/>
+    </g>
+
+    <g class="penguin-right-wing">
+      <rect x="26" y="18" width="7"
+            height="13" fill="#777986"/>
+    </g>
+
+    <!-- Fluffy grey body -->
+
+    <path d="M9 3 H25 V7 H29 V29
+             H25 V34 H9 V29 H5 V7 H9 Z"
+          fill="#858793"/>
+
+    <!-- White belly -->
+
+    <path d="M12 15 H22 V18 H25 V28
+             H22 V32 H12 V28 H9 V18 H12 Z"
+          fill="#fff9ed"/>
+
+    <!-- White face -->
+
+    <rect x="9" y="9" width="16"
+          height="12" fill="#fff9ed"/>
+
+    <!-- Eyes -->
+
+    <g class="character-eyes">
+      <rect x="11" y="12" width="4"
+            height="5" fill="#34343d"/>
+      <rect x="20" y="12" width="4"
+            height="5" fill="#34343d"/>
+    </g>
+
+    <!-- Beak -->
+
+    <rect x="14" y="18" width="7"
+          height="4" fill="#edb45e"/>
+
+    <!-- Blush -->
+
+    <rect x="8" y="18" width="4"
+          height="2" fill="#e8b3bc"/>
+
+    <rect x="23" y="18" width="4"
+          height="2" fill="#e8b3bc"/>
+
+    <!-- Fluffy little head -->
+
+    <rect x="14" y="0" width="5"
+          height="5" fill="#858793"/>
+
+  </g>
+
+</svg>
+`;
+
+document.getElementById("world")
+        .appendChild(babyPenguin);
+
+
+/* PENGUIN FOLLOWING SYSTEM */
+
+let penguinPosition = {
+  x: player.x - 45,
+  y: player.y
+};
+
+let previousPlayerPosition = {
+  x: player.x,
+  y: player.y
+};
+
+let playerFacing = 1;
+let penguinFacing = 1;
+let lastAnimationTime = 0;
+
+function animateCompanions(time) {
+
+  const dt = Math.min(
+    (time - lastAnimationTime) / 1000,
+    0.05
+  );
+
+  lastAnimationTime = time;
+
+  const active =
+    playing &&
+    document.getElementById("room").hidden &&
+    document.getElementById("heart").hidden;
+
+  if (active) {
+
+    const moveX =
+      player.x - previousPlayerPosition.x;
+
+    const moveY =
+      player.y - previousPlayerPosition.y;
+
+    const playerMoving =
+      Math.hypot(moveX, moveY) > 0.1;
+
+    animatedPlayer.classList.toggle(
+      "walking", playerMoving
+    );
+
+    if (moveX < -0.1) playerFacing = -1;
+    if (moveX > 0.1) playerFacing = 1;
+
+    animatedPlayer.style.transform =
+      "translate(-50%, -100%) scaleX(" +
+      playerFacing + ")";
+
+    const dx = player.x - penguinPosition.x;
+    const dy = player.y - penguinPosition.y;
+
+    const distance = Math.hypot(dx, dy);
+
+    let penguinMoving = false;
+
+    if (distance > 44) {
+
+      const speed = distance > 120 ? 310 : 220;
+
+      const step = Math.min(
+        speed * dt,
+        distance - 44
+      );
+
+      penguinPosition.x += dx / distance * step;
+      penguinPosition.y += dy / distance * step;
+
+      penguinMoving = true;
+
+      if (dx < -2) penguinFacing = -1;
+      if (dx > 2) penguinFacing = 1;
+
+    }
+
+    babyPenguin.classList.toggle(
+      "walking", penguinMoving
+    );
+
+    babyPenguin.style.transform =
+      "translate(-50%, -100%) scaleX(" +
+      penguinFacing + ")";
+
+    babyPenguin.style.left =
+      penguinPosition.x + "px";
+
+    babyPenguin.style.top =
+      penguinPosition.y + "px";
+
+    babyPenguin.style.zIndex =
+      penguinPosition.y > player.y ? 6 : 4;
+
+  } else {
+
+    animatedPlayer.classList.remove("walking");
+    babyPenguin.classList.remove("walking");
+
+  }
+
+  previousPlayerPosition.x = player.x;
+  previousPlayerPosition.y = player.y;
+
+  requestAnimationFrame(animateCompanions);
+
+}
+
+requestAnimationFrame(animateCompanions);
+
+</script>
+
 </body>
 </html>
