@@ -2198,5 +2198,370 @@ requestAnimationFrame(drawSecretCafe);
 
 </script>
 
+<style>
+#kfcGame{
+ position:fixed;
+ inset:0;
+ z-index:100;
+ overflow:auto;
+ background:#e8dff0;
+ padding:20px;
+}
+
+#kfcPanel{
+ max-width:650px;
+ margin:auto;
+ background:#fff9ed;
+ border:4px double #b59acb;
+ border-radius:20px;
+ padding:20px;
+}
+
+#kfcCanvas{
+ width:100%;
+ height:auto;
+ border:4px solid #b59acb;
+ border-radius:12px;
+ image-rendering:pixelated;
+}
+
+.kfcButtons{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:12px;
+ margin:20px 0;
+}
+</style>
+
+<section id="kfcGame" hidden>
+
+ <div id="kfcPanel">
+
+  <h1>Our KFC Date ♡</h1>
+
+  <p>Another little date together!</p>
+
+  <canvas id="kfcCanvas"
+          width="640"
+          height="360"></canvas>
+
+  <h3 id="kfcMessage">
+   Enjoy your chicken together 🍗
+  </h3>
+
+  <div class="kfcButtons">
+
+   <button id="aahanEat">
+    Aahan eats 🍗
+   </button>
+
+   <button id="pavniEat">
+    Pavni eats 🍗
+   </button>
+
+  </div>
+
+  <button id="finishKfc">
+   Finish our date ♡
+  </button>
+
+  <div id="kfcReward" hidden>
+
+   <h2>Another lovely date ♡</h2>
+
+   <img src="./kfc.jpeg"
+        alt="Our KFC memory">
+
+   <p>
+    i miss that dog also this picture
+    is so cute
+   </p>
+
+   <button id="replayKfc">
+    Another date 🍗
+   </button>
+
+  </div>
+
+  <br><br>
+
+  <button id="exitKfc">
+   Back to town
+  </button>
+
+ </div>
+
+</section>
+
+<script>
+
+const kfcPreviousOpen=openPlace;
+
+openPlace=function(p){
+
+ if(p && p[0]==="KFC" && joined){
+
+  openKfcGame();
+
+ }else{
+
+  kfcPreviousOpen(p);
+
+ }
+
+};
+
+const kc=$("kfcCanvas").getContext("2d");
+
+let kfcActive=false;
+let aahanEating=0;
+let pavniEating=0;
+let kfcParticles=[];
+
+function openKfcGame(){
+
+ closeRoom();
+ clearKeys();
+
+ current={kfcGame:true};
+
+ kfcActive=true;
+
+ $("kfcGame").hidden=false;
+
+ resetKfc();
+
+}
+
+function resetKfc(){
+
+ aahanEating=0;
+ pavniEating=0;
+ kfcParticles=[];
+
+ $("kfcReward").hidden=true;
+ $("aahanEat").disabled=false;
+ $("pavniEat").disabled=false;
+ $("finishKfc").disabled=false;
+
+ $("kfcMessage").textContent=
+ "Enjoy your chicken together 🍗";
+
+}
+
+function kfcEat(person){
+
+ const now=performance.now();
+
+ if(person==="aahan"){
+
+  aahanEating=now+1400;
+
+  $("kfcMessage").textContent=
+  "Aahan: Yummm! 🍗";
+
+ }else{
+
+  pavniEating=now+1400;
+
+  $("kfcMessage").textContent=
+  "Pavni: So yummy! ♡";
+
+ }
+
+ for(let i=0;i<6;i++){
+
+  kfcParticles.push({
+
+   x:(person==="aahan"?200:440)
+     +Math.random()*40-20,
+
+   y:160,
+   life:1,
+   speed:1+Math.random()
+
+  });
+
+ }
+
+}
+
+$("aahanEat").onclick=()=>kfcEat("aahan");
+
+$("pavniEat").onclick=()=>kfcEat("pavni");
+
+$("finishKfc").onclick=()=>{
+
+ $("kfcReward").hidden=false;
+
+ $("aahanEat").disabled=true;
+ $("pavniEat").disabled=true;
+ $("finishKfc").disabled=true;
+
+ $("kfcMessage").textContent=
+ "Another happy memory together ♡";
+
+};
+
+$("replayKfc").onclick=resetKfc;
+
+$("exitKfc").onclick=()=>{
+
+ kfcActive=false;
+
+ $("kfcGame").hidden=true;
+
+ current=null;
+
+ clearKeys();
+
+};
+
+
+/* KFC PIXEL ART */
+
+function drawKfc(time){
+
+ if(kfcActive){
+
+  kc.clearRect(0,0,640,360);
+
+  // Cream restaurant walls
+
+  rect(kc,"#f7e6d3",0,0,640,360);
+
+  // Red wall stripes
+
+  for(let i=0;i<640;i+=100){
+
+   rect(kc,"#bc4c58",i,0,35,110);
+
+  }
+
+  // Restaurant floor
+
+  rect(kc,"#c4b5aa",0,275,640,85);
+
+  for(let x=0;x<640;x+=50){
+
+   for(let y=275;y<360;y+=40){
+
+    if((x/50+(y-275)/40)%2===0){
+
+     rect(kc,"#eee1d7",x,y,50,40);
+
+    }
+
+   }
+
+  }
+
+  // KFC sign
+
+  rect(kc,"#a93645",220,20,200,75);
+
+  kc.fillStyle="#fff9ed";
+  kc.font="bold 42px Georgia";
+  kc.textAlign="center";
+
+  kc.fillText("KFC",320,72);
+
+  // Restaurant windows
+
+  rect(kc,"#fff9ed",25,125,110,100);
+  rect(kc,"#a8cedd",33,133,94,84);
+  rect(kc,"#fff9ed",76,133,6,84);
+
+  rect(kc,"#fff9ed",505,125,110,100);
+  rect(kc,"#a8cedd",513,133,94,84);
+  rect(kc,"#fff9ed",556,133,6,84);
+
+  // Red booth seats
+
+  rect(kc,"#a93645",125,195,150,100);
+  rect(kc,"#a93645",365,195,150,100);
+
+  rect(kc,"#ce6870",135,205,130,65);
+  rect(kc,"#ce6870",375,205,130,65);
+
+  // Aahan
+
+  drawPerson(
+   kc,200,280,"aahan",
+   time,false,1,2.2,
+   time<aahanEating?"chicken":""
+  );
+
+  // Pavni
+
+  drawPerson(
+   kc,440,280,"pavni",
+   time,false,-1,2.2,
+   time<pavniEating?"chicken":""
+  );
+
+  // Table
+
+  rect(kc,"#e6c7aa",245,240,150,18);
+  rect(kc,"#987f70",260,258,12,70);
+  rect(kc,"#987f70",368,258,12,70);
+
+  // Chicken bucket
+
+  rect(kc,"#fff9ed",297,199,46,40);
+
+  rect(kc,"#bc4c58",301,199,9,40);
+  rect(kc,"#bc4c58",330,199,9,40);
+
+  kc.font="25px sans-serif";
+  kc.fillText("🍗",310,207);
+  kc.fillText("🍗",332,204);
+
+  // Fries and drinks
+
+  kc.font="28px sans-serif";
+
+  kc.fillText("🍟",265,237);
+  kc.fillText("🥤",375,237);
+
+  // Baby penguin
+
+  drawPenguin(
+   kc,320,345,time,false,1
+  );
+
+  // Floating hearts
+
+  kfcParticles.forEach(p=>{
+
+   p.y-=p.speed;
+   p.life-=.012;
+
+   kc.globalAlpha=Math.max(0,p.life);
+
+   kc.font="24px Georgia";
+   kc.fillStyle="#c47ca6";
+
+   kc.fillText("♡",p.x,p.y);
+
+  });
+
+  kc.globalAlpha=1;
+
+  kfcParticles=kfcParticles.filter(
+   p=>p.life>0
+  );
+
+ }
+
+ requestAnimationFrame(drawKfc);
+
+}
+
+requestAnimationFrame(drawKfc);
+
+</script>
+
 </body>
 </html>
