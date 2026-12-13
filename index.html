@@ -7,258 +7,173 @@
 <title>Six Months of Aahan & Pavni</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#e8dff0;
+ color:#654d78;
+ font:17px Georgia,serif;
+ text-align:center;
 }
 
-body {
-  margin: 0;
-  background: #e8dff0;
-  color: #654d78;
-  font-family: Georgia, serif;
+[hidden]{display:none!important}
+
+button{
+ background:#a58abb;
+ color:white;
+ border:2px solid #9476ad;
+ border-radius:12px;
+ padding:12px 18px;
+ font:inherit;
+ cursor:pointer;
 }
 
-[hidden] {
-  display: none !important;
+button:disabled{opacity:.6}
+
+#intro{
+ max-width:440px;
+ margin:12vh auto;
+ padding:30px;
+ background:#fff9ed;
+ border:4px double #b59acb;
+ border-radius:22px;
 }
 
-button {
-  background: #b59acb;
-  color: white;
-  border: 2px solid #9476ad;
-  border-radius: 12px;
-  padding: 12px 20px;
-  font-family: inherit;
-  font-size: 16px;
-  cursor: pointer;
+header{
+ padding:14px;
+ background:#fff9ed;
+ border-bottom:2px solid #b59acb;
 }
 
-button:active {
-  background: #9476ad;
+#view{
+ height:55dvh;
+ overflow:hidden;
+ background:#a4af91;
 }
 
-button:disabled {
-  opacity: 0.65;
+canvas{
+ display:block;
+ width:100%;
+ height:100%;
+ image-rendering:pixelated;
 }
 
-#intro {
-  min-height: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 25px;
-  background: linear-gradient(#e8dff0, #fff4dc);
+#hint,#status{
+ padding:10px;
+ min-height:25px;
 }
 
-.welcome {
-  background: #fffaf0;
-  border: 4px double #b59acb;
-  border-radius: 24px;
-  padding: 35px 25px;
-  max-width: 450px;
-  box-shadow: 0 10px 30px #654d7820;
+.controls{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:25px;
+ padding:12px;
 }
 
-.flowers {
-  font-size: 25px;
-  letter-spacing: 5px;
+.pad{
+ display:grid;
+ grid-template-columns:repeat(3,48px);
+ grid-template-rows:repeat(2,44px);
+ gap:5px;
 }
 
-header {
-  background: #fffaf0;
-  padding: 15px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 2px solid #b59acb;
+.pad button{
+ padding:0;
+ font-size:23px;
+ touch-action:none;
 }
 
-#viewport {
-  position: relative;
-  width: 100%;
-  height: 58dvh;
-  overflow: hidden;
-  background: #a6af94;
+.up{grid-column:2}
+.left{grid-column:1;grid-row:2}
+.down{grid-column:2;grid-row:2}
+.right{grid-column:3;grid-row:2}
+
+.overlay{
+ position:fixed;
+ inset:0;
+ background:#40334ee8;
+ overflow:auto;
+ padding:15px;
+ z-index:20;
 }
 
-#world {
-  position: absolute;
-  width: 1648px;
-  height: 928px;
-  background: url('./town.png') center / 100% 100%;
-  transform-origin: top left;
-  image-rendering: pixelated;
+.panel{
+ max-width:620px;
+ margin:15px auto;
+ background:#fff9ed;
+ border:4px double #b59acb;
+ border-radius:18px;
+ padding:20px;
 }
 
-.marker {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  font-size: 25px;
-  background: #fff9e9;
-  border: 2px solid #ac94c2;
-  border-radius: 50%;
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  box-shadow: 0 3px 8px #0003;
-  z-index: 2;
+img,video{
+ display:block;
+ max-width:100%;
+ max-height:500px;
+ margin:14px auto;
+ border-radius:10px;
 }
 
-#player {
-  position: absolute;
-  width: 32px;
-  height: 46px;
-  transform: translate(-50%, -100%);
-  z-index: 5;
-  pointer-events: none;
+.letter{
+ background:#fff6e4;
+ border:4px double #b59acb;
+ border-radius:15px;
+ padding:20px;
+ line-height:1.8;
 }
 
-#player svg {
-  width: 100%;
-  height: 100%;
+.letter img{
+ max-width:min(100%,280px);
+ border:5px solid #c6b0da;
 }
 
-#hint {
-  background: #fffaf0;
-  padding: 12px;
-  text-align: center;
-  min-height: 45px;
+.letter p{text-align:left}
+
+#mission{
+ margin:12px;
+ padding:15px;
+ background:#fff9ed;
+ border:2px solid #b59acb;
+ border-radius:12px;
 }
 
-.controls {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 25px;
-  padding: 15px;
-  user-select: none;
+#movie{
+ background:#211a2c;
+ color:#fff5e7;
 }
 
-.dpad {
-  display: grid;
-  grid-template-columns: repeat(3, 48px);
-  grid-template-rows: repeat(2, 44px);
-  gap: 5px;
+.movie-panel{
+ max-width:720px;
+ margin:20px auto;
 }
 
-.dpad button {
-  padding: 0;
-  font-size: 22px;
-  touch-action: none;
+#movieCanvas{
+ width:100%;
+ height:auto;
+ background:#e8dff0;
+ border:6px solid #b59acb;
+ border-radius:12px;
 }
 
-.up {
-  grid-column: 2;
+.progress{
+ height:6px;
+ background:#594968;
+ border-radius:8px;
+ overflow:hidden;
+ margin:15px 0;
 }
 
-.left {
-  grid-row: 2;
-  grid-column: 1;
+#progressBar{
+ height:100%;
+ background:#dfb9ee;
+ width:0;
 }
 
-.down {
-  grid-row: 2;
-  grid-column: 2;
-}
-
-.right {
-  grid-row: 2;
-  grid-column: 3;
-}
-
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: #392b48cf;
-  overflow-y: auto;
-  z-index: 30;
-  padding: 15px;
-}
-
-.room-card {
-  max-width: 600px;
-  margin: 15px auto;
-  background: #fffaf0;
-  border: 4px double #b59acb;
-  border-radius: 20px;
-  padding: 22px;
-  text-align: center;
-}
-
-#roomIcon {
-  font-size: 45px;
-}
-
-.memory-photo {
-  background: #f1e6f7;
-  border: 2px solid #c9b4da;
-  border-radius: 15px;
-  padding: 12px;
-  margin: 20px 0;
-}
-
-.memory-photo img,
-.memory-photo video {
-  display: block;
-  width: 100%;
-  max-height: 500px;
-  object-fit: contain;
-  border-radius: 10px;
-}
-
-.memory-photo p {
-  font-size: 18px;
-  line-height: 1.6;
-  margin: 18px 5px 8px;
-}
-
-.back {
-  background: #e5d8ee;
-  color: #654d78;
-  margin-top: 15px;
-}
-
-.letter {
-  background: #fff6e4;
-  border: 4px double #b59acb;
-  border-radius: 20px;
-  padding: 22px;
-}
-
-.letter img {
-  width: 100%;
-  max-width: 300px;
-  border: 6px solid #d8c4e8;
-  border-radius: 12px;
-}
-
-.letter-text {
-  text-align: left;
-  line-height: 1.9;
-  font-size: 17px;
-}
-
-#toast {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #654d78;
-  color: white;
-  padding: 15px 22px;
-  border-radius: 12px;
-  text-align: center;
-  max-width: 90%;
-  width: max-content;
-  z-index: 100;
-}
-
-#heartButton {
-  display: block;
-  margin: 5px auto 20px;
+.version{
+ font:12px sans-serif;
+ opacity:.6;
 }
 
 </style>
@@ -266,2195 +181,1503 @@ header {
 
 <body>
 
-<!-- WELCOME SCREEN -->
+<div id="intro">
+ <p>🌻 ♡ 🌻</p>
+ <p>15 JUNE • 15 DECEMBER</p>
+ <h1>Six Months of<br>Aahan & Pavni</h1>
+ <p>A little town filled with our memories.</p>
+ <p>Explore our favourite places with your little penguin companion.</p>
+ <button id="start">Begin adventure ♡</button>
+ <p class="version">Anniversary Edition 5.0</p>
+</div>
 
-<section id="intro">
+<main id="game" hidden>
 
-  <div class="welcome">
+ <header>
+  <strong>Our Little Town ♡</strong>
+  <p id="count">🌻 0 / 7 memories</p>
+ </header>
 
-    <div class="flowers">🌻 ♡ 🌻</div>
+ <div id="view">
+  <canvas id="world"></canvas>
+ </div>
 
-    <p>15 JUNE • 15 DECEMBER</p>
+ <div id="hint">Explore the town 🌻</div>
 
-    <h1>Six Months of<br>Aahan & Pavni</h1>
-
-    <p>A little town filled with our memories.</p>
-
-    <p>Visit our favourite places, relive our memories and find your way to Aahan's Heart.</p>
-
-    <button onclick="startGame()">
-      Begin adventure ♡
-    </button>
-
+ <div class="controls">
+  <div class="pad">
+   <button class="up" data-dir="up">↑</button>
+   <button class="left" data-dir="left">←</button>
+   <button class="down" data-dir="down">↓</button>
+   <button class="right" data-dir="right">→</button>
   </div>
 
-</section>
+  <button id="enter">Enter ♡</button>
+ </div>
 
+ <div id="status"></div>
 
-<!-- GAME -->
+ <button id="heartButton" hidden>
+  ❤️ Enter Aahan's Heart
+ </button>
 
-<section id="game" hidden>
-
-  <header>
-    <strong>Our Little Town ♡</strong>
-    <span id="counter">🌻 0 / 7</span>
-  </header>
-
-  <div id="viewport">
-
-    <div id="world">
-
-      <div id="player">
-
-        <svg viewBox="0 0 32 46"
-             shape-rendering="crispEdges">
-
-          <ellipse cx="16" cy="43"
-                   rx="13" ry="3" fill="#0003"/>
-
-          <rect x="5" y="3" width="22"
-                height="24" fill="#60402d"/>
-
-          <rect x="9" y="10" width="14"
-                height="14" fill="#f1c7a6"/>
-
-          <rect x="7" y="4" width="18"
-                height="8" fill="#60402d"/>
-
-          <rect x="12" y="15" width="2"
-                height="3" fill="#49332e"/>
-
-          <rect x="19" y="15" width="2"
-                height="3" fill="#49332e"/>
-
-          <rect x="21" y="2" width="9"
-                height="5" fill="#c4a5dd"/>
-
-          <rect x="10" y="25" width="12"
-                height="8" fill="#b59acb"/>
-
-          <rect x="6" y="33" width="20"
-                height="8" fill="#b59acb"/>
-
-          <rect x="4" y="25" width="5"
-                height="10" fill="#f1c7a6"/>
-
-          <rect x="23" y="25" width="5"
-                height="10" fill="#f1c7a6"/>
-
-          <rect x="9" y="41" width="6"
-                height="5" fill="#654d78"/>
-
-          <rect x="18" y="41" width="6"
-                height="5" fill="#654d78"/>
-
-        </svg>
-
-      </div>
-
-    </div>
-
-  </div>
-
-  <div id="hint">Explore the town 🌻</div>
-
-  <div class="controls">
-
-    <div class="dpad">
-      <button class="up" data-dir="up">↑</button>
-      <button class="left" data-dir="left">←</button>
-      <button class="down" data-dir="down">↓</button>
-      <button class="right" data-dir="right">→</button>
-    </div>
-
-    <button onclick="enterNearest()">Enter ♡</button>
-
-  </div>
-
-  <button id="heartButton"
-          onclick="openHeart()" hidden>
-    ❤️ Enter Aahan's Heart
-  </button>
-
-</section>
-
-
-<!-- LOCATION MEMORIES -->
-
-<section id="room" class="overlay" hidden>
-
-  <div class="room-card">
-
-    <div id="roomIcon"></div>
-
-    <h2 id="roomTitle"></h2>
-
-    <div class="memory-photo">
-
-      <img id="memoryImage" alt="Our memory" hidden>
-
-      <video id="memoryVideo"
-             controls playsinline hidden>
-      </video>
-
-      <p id="memoryCaption"></p>
-
-      <p id="mediaError" hidden></p>
-
-    </div>
-
-    <button id="collect" onclick="collectMemory()">
-      Collect memory 🌻
-    </button>
-
-    <br>
-
-    <button class="back" onclick="closeRoom()">
-      Back to town
-    </button>
-
-  </div>
-
-</section>
-
-
-<!-- AAHAN'S HEART: ONLY PHOTO AND LETTER -->
-
-<section id="heart" class="overlay" hidden>
-
-  <div class="room-card">
-
-    <div class="flowers">🌻 ♡ 🌻</div>
-
-    <h1>Aahan's Heart ❤️</h1>
-
-    <p>You found all seven memories!</p>
-
-    <div class="letter">
-
-      <div class="flowers">🌻 ♡ 🌻</div>
-
-      <h1>My baby ♡</h1>
-
-      <img src="./pavni.jpeg" alt="Pavni">
-
-      <div class="letter-text">
-
-        <p>Baby,</p>
-
-        <p>You are the owner of my heart</p>
-
-        <p>You own me my heart my life everything</p>
-
-        <p>These 6 months have been the most magical experience of my life and now I finally know what love is and love is you baby.</p>
-
-        <p>I never imagined loving someone so much I Never realised I am capable of loving anyone so much until I found you and my life is now better than ever</p>
-
-        <p>Youre my everything and I love you so</p>
-
-        <p>Yours forever</p>
-
-        <p>Aahan</p>
-
-      </div>
-
-      <div class="flowers">🌻 ♡ 🌻</div>
-
-      <h2>Happy six months ♡</h2>
-
-      <p>15.06.2026 • 15.12.2026</p>
-
-    </div>
-
-    <button class="back" onclick="closeHeart()">
-      Back to our little town
-    </button>
-
-  </div>
-
-</section>
-
-<div id="toast" hidden></div>
-
-
-<script>
-
-const places = [
-  {
-    name: "Icecream Factory",
-    icon: "🍦",
-    x: 250,
-    y: 530,
-    file: "./icecream.jpeg",
-    caption: "i miss being here it was so fun also we kissed for the first time so magical"
-  },
-  {
-    name: "Echoes Cafe",
-    icon: "🍣",
-    x: 620,
-    y: 530,
-    file: "./echoes.jpeg",
-    caption: "well go here soon again for the sushi it was soooo yum"
-  },
-  {
-    name: "Cinema",
-    icon: "🎬",
-    x: 1060,
-    y: 520,
-    file: "./cinema.jpeg",
-    caption: "the odyssey is my fav film of all time"
-  },
-  {
-    name: "Pavni's Shop",
-    icon: "🎀",
-    x: 1415,
-    y: 535,
-    file: "./shop.jpeg",
-    caption: "coming here just to see you for 5 minutes was alwayss so cute"
-  },
-  {
-    name: "Manish Mart",
-    icon: "🛒",
-    x: 460,
-    y: 725,
-    file: "./mart.mp4",
-    caption: "stop rem thr video we recorded and never did anything ab it 🤣"
-  },
-  {
-    name: "College",
-    icon: "📚",
-    x: 1190,
-    y: 725,
-    file: "./college.jpeg",
-    caption: "i loved being at your college it was so fun baby"
-  },
-  {
-    name: "KFC",
-    icon: "🍗",
-    x: 250,
-    y: 890,
-    file: "./kfc.jpeg",
-    caption: "i miss that dog also this picture is so cute"
-  }
-];
-
-const world = document.getElementById("world");
-const viewport = document.getElementById("viewport");
-const playerElement = document.getElementById("player");
-
-const image = document.getElementById("memoryImage");
-const video = document.getElementById("memoryVideo");
-const mediaError = document.getElementById("mediaError");
-
-let player = {
-  x: 830,
-  y: 890
-};
-
-let visited = new Set();
-let currentPlace = null;
-let playing = false;
-let keys = {};
-
-try {
-  const saved = JSON.parse(
-    localStorage.getItem("anniversaryTownV3") || "[]"
-  );
-
-  visited = new Set(
-    saved.filter(name =>
-      places.some(p => p.name === name)
-    )
-  );
-} catch(e) {}
-
-
-function startGame() {
-
-  document.getElementById("intro").hidden = true;
-  document.getElementById("game").hidden = false;
-
-  playing = true;
-
-  createMarkers();
-  updateCounter();
-  drawWorld();
-
-}
-
-
-function createMarkers() {
-
-  document.querySelectorAll(".marker").forEach(
-    marker => marker.remove()
-  );
-
-  places.forEach(p => {
-
-    const marker = document.createElement("button");
-
-    marker.className = "marker";
-
-    marker.style.left = p.x + "px";
-    marker.style.top = p.y + "px";
-
-    marker.textContent = visited.has(p.name)
-      ? "🌻"
-      : p.icon;
-
-    marker.title = p.name;
-
-    marker.onclick = function() {
-
-      const distance = Math.hypot(
-        player.x - p.x,
-        player.y - p.y
-      );
-
-      if (distance <= 100) {
-        openRoom(p);
-      } else {
-        toast("Walk closer to " + p.name);
-      }
-
-    };
-
-    world.appendChild(marker);
-
-  });
-
-  const heartMarker = document.createElement("button");
-
-  heartMarker.className = "marker";
-
-  heartMarker.style.left = "830px";
-  heartMarker.style.top = "245px";
-
-  heartMarker.textContent = visited.size === 7
-    ? "❤️"
-    : "🔒";
-
-  heartMarker.onclick = openHeart;
-
-  world.appendChild(heartMarker);
-
-}
-
-
-function drawWorld() {
-
-  if (!playing) return;
-
-  const scale = viewport.clientWidth < 700
-    ? 0.75
-    : 0.95;
-
-  const viewWidth = viewport.clientWidth / scale;
-  const viewHeight = viewport.clientHeight / scale;
-
-  const cameraX = Math.max(
-    0,
-    Math.min(player.x - viewWidth / 2,
-             1648 - viewWidth)
-  );
-
-  const cameraY = Math.max(
-    0,
-    Math.min(player.y - viewHeight / 2,
-             928 - viewHeight)
-  );
-
-  world.style.transform =
-    "translate(" +
-    (-cameraX * scale) + "px," +
-    (-cameraY * scale) + "px) scale(" +
-    scale + ")";
-
-  playerElement.style.left = player.x + "px";
-  playerElement.style.top = player.y + "px";
-
-  const nearby = nearestPlace();
-
-  document.getElementById("hint").textContent =
-    nearby
-      ? nearby.icon + " " + nearby.name + " • Press Enter"
-      : visited.size === 7
-        ? "Aahan's Heart is unlocked! ❤️"
-        : "Explore the town 🌻";
-
-}
-
-
-function nearestPlace() {
-
-  let closest = null;
-  let distance = 100;
-
-  places.forEach(p => {
-
-    const d = Math.hypot(
-      player.x - p.x,
-      player.y - p.y
-    );
-
-    if (d < distance) {
-      closest = p;
-      distance = d;
-    }
-
-  });
-
-  return closest;
-
-}
-
-
-function enterNearest() {
-
-  if (Math.hypot(
-    player.x - 830,
-    player.y - 245
-  ) < 100) {
-
-    openHeart();
-    return;
-
-  }
-
-  const p = nearestPlace();
-
-  if (p) {
-    openRoom(p);
-  } else {
-    toast("Move closer to a location!");
-  }
-
-}
-
-
-/* SHOW THE ACTUAL MEMORY AT EACH LOCATION */
-
-function openRoom(p) {
-
-  currentPlace = p;
-  keys = {};
-
-  document.getElementById("roomTitle").textContent =
-    p.name;
-
-  document.getElementById("roomIcon").textContent =
-    p.icon;
-
-  document.getElementById("memoryCaption").textContent =
-    p.caption;
-
-  video.pause();
-
-  image.hidden = true;
-  video.hidden = true;
-  mediaError.hidden = true;
-
-  if (p.file.endsWith(".mp4")) {
-
-    video.src = p.file;
-    video.hidden = false;
-    video.load();
-
-  } else {
-
-    image.src = p.file;
-    image.hidden = false;
-
-  }
-
-  const button = document.getElementById("collect");
-
-  button.textContent = visited.has(p.name)
-    ? "Memory collected ♡"
-    : "Collect memory 🌻";
-
-  button.disabled = visited.has(p.name);
-
-  const room = document.getElementById("room");
-
-  room.hidden = false;
-  room.scrollTop = 0;
-
-}
-
-
-image.addEventListener("error", function() {
-
-  if (!currentPlace || image.hidden) return;
-
-  mediaError.textContent =
-    "Could not load " + currentPlace.file;
-
-  mediaError.hidden = false;
-
-});
-
-
-video.addEventListener("error", function() {
-
-  if (!currentPlace || video.hidden) return;
-
-  mediaError.textContent =
-    "Could not load " + currentPlace.file;
-
-  mediaError.hidden = false;
-
-});
-
-
-function collectMemory() {
-
-  if (!currentPlace) return;
-
-  visited.add(currentPlace.name);
-
-  try {
-    localStorage.setItem(
-      "anniversaryTownV3",
-      JSON.stringify([...visited])
-    );
-  } catch(e) {}
-
-  document.getElementById("collect").textContent =
-    "Memory collected ♡";
-
-  document.getElementById("collect").disabled = true;
-
-  updateCounter();
-  createMarkers();
-
-  if (visited.size === 7) {
-
-    toast("Aahan's Heart is now unlocked! ❤️");
-
-  } else {
-
-    toast("Memory collected! 🌻");
-
-  }
-
-}
-
-
-function updateCounter() {
-
-  document.getElementById("counter").textContent =
-    "🌻 " + visited.size + " / 7";
-
-  document.getElementById("heartButton").hidden =
-    visited.size !== 7;
-
-}
-
-
-function closeRoom() {
-
-  video.pause();
-
-  currentPlace = null;
-
-  document.getElementById("room").hidden = true;
-
-}
-
-
-function openHeart() {
-
-  if (visited.size !== 7) {
-
-    toast("Collect all seven memories first!");
-
-    return;
-
-  }
-
-  closeRoom();
-
-  keys = {};
-
-  const heart = document.getElementById("heart");
-
-  heart.hidden = false;
-  heart.scrollTop = 0;
-
-}
-
-
-function closeHeart() {
-
-  document.getElementById("heart").hidden = true;
-
-}
-
-
-let toastTimer;
-
-function toast(message) {
-
-  const element = document.getElementById("toast");
-
-  element.textContent = message;
-  element.hidden = false;
-
-  clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(function() {
-
-    element.hidden = true;
-
-  }, 2500);
-
-}
-
-
-const keyboard = {
-  arrowup: "up",
-  arrowdown: "down",
-  arrowleft: "left",
-  arrowright: "right",
-  w: "up",
-  a: "left",
-  s: "down",
-  d: "right"
-};
-
-
-window.addEventListener("keydown", function(e) {
-
-  if (!playing) return;
-
-  if (e.key === "Escape") {
-    closeRoom();
-    closeHeart();
-    return;
-  }
-
-  if (!document.getElementById("room").hidden) return;
-
-  if (!document.getElementById("heart").hidden) return;
-
-  const key = e.key.toLowerCase();
-
-  if (keyboard[key]) {
-
-    e.preventDefault();
-
-    keys[keyboard[key]] = true;
-
-  }
-
-  if (key === "enter") {
-
-    e.preventDefault();
-
-    enterNearest();
-
-  }
-
-});
-
-
-window.addEventListener("keyup", function(e) {
-
-  const key = e.key.toLowerCase();
-
-  if (keyboard[key]) {
-
-    keys[keyboard[key]] = false;
-
-  }
-
-});
-
-
-document.querySelectorAll("[data-dir]").forEach(
-  button => {
-
-    const direction = button.dataset.dir;
-
-    button.addEventListener("pointerdown", function(e) {
-
-      e.preventDefault();
-
-      button.setPointerCapture(e.pointerId);
-
-      keys[direction] = true;
-
-    });
-
-    ["pointerup", "pointercancel",
-     "lostpointercapture"].forEach(event => {
-
-      button.addEventListener(event, function() {
-
-        keys[direction] = false;
-
-      });
-
-    });
-
-  }
-);
-
-
-window.addEventListener("blur", function() {
-
-  keys = {};
-
-});
-
-
-window.addEventListener("resize", drawWorld);
-
-
-let lastTime = 0;
-
-function loop(time) {
-
-  const dt = Math.min(
-    (time - lastTime) / 1000,
-    0.05
-  );
-
-  lastTime = time;
-
-  if (
-    playing &&
-    document.getElementById("room").hidden &&
-    document.getElementById("heart").hidden
-  ) {
-
-    let dx = 0;
-    let dy = 0;
-
-    if (keys.up) dy -= 1;
-    if (keys.down) dy += 1;
-    if (keys.left) dx -= 1;
-    if (keys.right) dx += 1;
-
-    if (dx || dy) {
-
-      const length = Math.hypot(dx, dy);
-
-      player.x += dx / length * 210 * dt;
-      player.y += dy / length * 210 * dt;
-
-      player.x = Math.max(
-        35, Math.min(1613, player.x)
-      );
-
-      player.y = Math.max(
-        visited.size === 7 ? 235 : 370,
-        Math.min(910, player.y)
-      );
-
-    }
-
-    drawWorld();
-
-  }
-
-  requestAnimationFrame(loop);
-
-}
-
-requestAnimationFrame(loop);
-
-</script>
-
-<style>
-
-/* CHARACTER ANIMATIONS */
-
-#player {
-  width: 42px;
-  height: 58px;
-}
-
-#player .character-body {
-  transform-origin: center bottom;
-  animation: idleBreathing 2s ease-in-out infinite;
-}
-
-#player.walking .character-body {
-  animation: walkingBounce 0.32s infinite;
-}
-
-.left-leg, .right-leg,
-.left-arm, .right-arm {
-  transform-box: fill-box;
-  transform-origin: center top;
-}
-
-#player.walking .left-leg,
-#player.walking .right-arm {
-  animation: walkingLeg 0.4s ease-in-out infinite alternate;
-}
-
-#player.walking .right-leg,
-#player.walking .left-arm {
-  animation: walkingLeg 0.4s ease-in-out infinite alternate-reverse;
-}
-
-.character-eyes {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: blinking 5s infinite;
-}
-
-@keyframes walkingLeg {
-  from { transform: rotate(-28deg); }
-  to { transform: rotate(28deg); }
-}
-
-@keyframes walkingBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
-}
-
-@keyframes idleBreathing {
-  0%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(0.97); }
-}
-
-@keyframes blinking {
-  0%, 44%, 48%, 100% { transform: scaleY(1); }
-  46% { transform: scaleY(0.1); }
-}
-
-
-/* BABY PENGUIN */
-
-#babyPenguin {
-  position: absolute;
-  width: 31px;
-  height: 37px;
-  transform: translate(-50%, -100%);
-  z-index: 4;
-  pointer-events: none;
-}
-
-#babyPenguin svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.penguin-body {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: idleBreathing 2s infinite;
-}
-
-#babyPenguin.walking .penguin-body {
-  animation: penguinWaddle 0.35s infinite alternate;
-}
-
-.penguin-left-foot,
-.penguin-right-foot,
-.penguin-left-wing,
-.penguin-right-wing {
-  transform-box: fill-box;
-  transform-origin: center top;
-}
-
-#babyPenguin.walking .penguin-left-foot,
-#babyPenguin.walking .penguin-right-wing {
-  animation: walkingLeg 0.3s infinite alternate;
-}
-
-#babyPenguin.walking .penguin-right-foot,
-#babyPenguin.walking .penguin-left-wing {
-  animation: walkingLeg 0.3s infinite alternate-reverse;
-}
-
-@keyframes penguinWaddle {
-  from { transform: rotate(-7deg) translateY(0); }
-  to { transform: rotate(7deg) translateY(-2px); }
-}
-
-.penguin-heart {
-  position: absolute;
-  top: -17px;
-  left: 10px;
-  color: #e7a0b8;
-  font-size: 15px;
-  animation: floatingHeart 7s infinite;
-}
-
-@keyframes floatingHeart {
-  0%, 70%, 100% {
-    opacity: 0;
-    transform: translateY(0);
-  }
-  80% {
-    opacity: 1;
-  }
-  95% {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-}
-
-</style>
-
-<script>
-
-/* REPLACE PAVNI'S CHARACTER */
-
-const animatedPlayer = document.getElementById("player");
-
-animatedPlayer.innerHTML = `
-<svg viewBox="0 0 42 58"
-     shape-rendering="crispEdges">
-
-  <ellipse cx="21" cy="55"
-           rx="15" ry="3" fill="#0003"/>
-
-  <g class="character-body">
-
-    <!-- Moving legs -->
-
-    <g class="left-leg">
-      <rect x="12" y="43" width="7"
-            height="10" fill="#f1c7a6"/>
-      <rect x="10" y="51" width="10"
-            height="5" fill="#745786"/>
-    </g>
-
-    <g class="right-leg">
-      <rect x="23" y="43" width="7"
-            height="10" fill="#f1c7a6"/>
-      <rect x="22" y="51" width="10"
-            height="5" fill="#745786"/>
-    </g>
-
-    <!-- Hair -->
-
-    <path d="M9 3 H33 V8 H37 V30
-             H5 V8 H9 Z"
-          fill="#60402d"/>
-
-    <rect x="8" y="15" width="5"
-          height="20" fill="#765039"/>
-
-    <rect x="30" y="15" width="5"
-          height="20" fill="#765039"/>
-
-    <!-- Face -->
-
-    <rect x="12" y="12" width="18"
-          height="17" fill="#f1c7a6"/>
-
-    <rect x="9" y="7" width="24"
-          height="7" fill="#60402d"/>
-
-    <rect x="12" y="12" width="7"
-          height="4" fill="#60402d"/>
-
-    <!-- Blinking eyes -->
-
-    <g class="character-eyes">
-      <rect x="15" y="18" width="3"
-            height="5" fill="#49332e"/>
-      <rect x="24" y="18" width="3"
-            height="5" fill="#49332e"/>
-    </g>
-
-    <!-- Blush -->
-
-    <rect x="12" y="24" width="5"
-          height="2" fill="#e6a2a2"/>
-
-    <rect x="26" y="24" width="5"
-          height="2" fill="#e6a2a2"/>
-
-    <rect x="19" y="26" width="4"
-          height="2" fill="#bb7777"/>
-
-    <!-- Lavender bow -->
-
-    <path d="M26 2 H34 V5 H39 V13
-             H32 V9 H27 V12 H22 V4 H26 Z"
-          fill="#c7a4df"/>
-
-    <rect x="29" y="5" width="5"
-          height="5" fill="#e5c8f2"/>
-
-    <!-- Swinging arms -->
-
-    <g class="left-arm">
-      <rect x="7" y="30" width="7"
-            height="7" fill="#b59acb"/>
-      <rect x="7" y="36" width="6"
-            height="9" fill="#f1c7a6"/>
-    </g>
-
-    <g class="right-arm">
-      <rect x="28" y="30" width="7"
-            height="7" fill="#b59acb"/>
-      <rect x="29" y="36" width="6"
-            height="9" fill="#f1c7a6"/>
-    </g>
-
-    <!-- Dress -->
-
-    <rect x="14" y="29" width="14"
-          height="10" fill="#b59acb"/>
-
-    <path d="M13 37 H29 V41 H33 V48
-             H9 V41 H13 Z"
-          fill="#b59acb"/>
-
-    <rect x="10" y="44" width="22"
-          height="3" fill="#d8bde9"/>
-
-    <rect x="14" y="36" width="14"
-          height="3" fill="#9576b2"/>
-
-    <rect x="19" y="31" width="4"
-          height="4" fill="#fff4dc"/>
-
-  </g>
-
-</svg>
-`;
-
-
-/* CREATE THE BABY PENGUIN */
-
-const babyPenguin = document.createElement("div");
-
-babyPenguin.id = "babyPenguin";
-
-babyPenguin.innerHTML = `
-<div class="penguin-heart">♡</div>
-
-<svg viewBox="0 0 34 40"
-     shape-rendering="crispEdges">
-
-  <ellipse cx="17" cy="37"
-           rx="13" ry="3" fill="#0003"/>
-
-  <g class="penguin-body">
-
-    <!-- Moving feet -->
-
-    <g class="penguin-left-foot">
-      <rect x="6" y="33" width="10"
-            height="5" fill="#eab260"/>
-    </g>
-
-    <g class="penguin-right-foot">
-      <rect x="19" y="33" width="10"
-            height="5" fill="#eab260"/>
-    </g>
-
-    <!-- Flapping wings -->
-
-    <g class="penguin-left-wing">
-      <rect x="1" y="18" width="7"
-            height="13" fill="#777986"/>
-    </g>
-
-    <g class="penguin-right-wing">
-      <rect x="26" y="18" width="7"
-            height="13" fill="#777986"/>
-    </g>
-
-    <!-- Fluffy grey body -->
-
-    <path d="M9 3 H25 V7 H29 V29
-             H25 V34 H9 V29 H5 V7 H9 Z"
-          fill="#858793"/>
-
-    <!-- White belly -->
-
-    <path d="M12 15 H22 V18 H25 V28
-             H22 V32 H12 V28 H9 V18 H12 Z"
-          fill="#fff9ed"/>
-
-    <!-- White face -->
-
-    <rect x="9" y="9" width="16"
-          height="12" fill="#fff9ed"/>
-
-    <!-- Eyes -->
-
-    <g class="character-eyes">
-      <rect x="11" y="12" width="4"
-            height="5" fill="#34343d"/>
-      <rect x="20" y="12" width="4"
-            height="5" fill="#34343d"/>
-    </g>
-
-    <!-- Beak -->
-
-    <rect x="14" y="18" width="7"
-          height="4" fill="#edb45e"/>
-
-    <!-- Blush -->
-
-    <rect x="8" y="18" width="4"
-          height="2" fill="#e8b3bc"/>
-
-    <rect x="23" y="18" width="4"
-          height="2" fill="#e8b3bc"/>
-
-    <!-- Fluffy little head -->
-
-    <rect x="14" y="0" width="5"
-          height="5" fill="#858793"/>
-
-  </g>
-
-</svg>
-`;
-
-document.getElementById("world")
-        .appendChild(babyPenguin);
-
-
-/* PENGUIN FOLLOWING SYSTEM */
-
-let penguinPosition = {
-  x: player.x - 45,
-  y: player.y
-};
-
-let previousPlayerPosition = {
-  x: player.x,
-  y: player.y
-};
-
-let playerFacing = 1;
-let penguinFacing = 1;
-let lastAnimationTime = 0;
-
-function animateCompanions(time) {
-
-  const dt = Math.min(
-    (time - lastAnimationTime) / 1000,
-    0.05
-  );
-
-  lastAnimationTime = time;
-
-  const active =
-    playing &&
-    document.getElementById("room").hidden &&
-    document.getElementById("heart").hidden;
-
-  if (active) {
-
-    const moveX =
-      player.x - previousPlayerPosition.x;
-
-    const moveY =
-      player.y - previousPlayerPosition.y;
-
-    const playerMoving =
-      Math.hypot(moveX, moveY) > 0.1;
-
-    animatedPlayer.classList.toggle(
-      "walking", playerMoving
-    );
-
-    if (moveX < -0.1) playerFacing = -1;
-    if (moveX > 0.1) playerFacing = 1;
-
-    animatedPlayer.style.transform =
-      "translate(-50%, -100%) scaleX(" +
-      playerFacing + ")";
-
-    const dx = player.x - penguinPosition.x;
-    const dy = player.y - penguinPosition.y;
-
-    const distance = Math.hypot(dx, dy);
-
-    let penguinMoving = false;
-
-    if (distance > 44) {
-
-      const speed = distance > 120 ? 310 : 220;
-
-      const step = Math.min(
-        speed * dt,
-        distance - 44
-      );
-
-      penguinPosition.x += dx / distance * step;
-      penguinPosition.y += dy / distance * step;
-
-      penguinMoving = true;
-
-      if (dx < -2) penguinFacing = -1;
-      if (dx > 2) penguinFacing = 1;
-
-    }
-
-    babyPenguin.classList.toggle(
-      "walking", penguinMoving
-    );
-
-    babyPenguin.style.transform =
-      "translate(-50%, -100%) scaleX(" +
-      penguinFacing + ")";
-
-    babyPenguin.style.left =
-      penguinPosition.x + "px";
-
-    babyPenguin.style.top =
-      penguinPosition.y + "px";
-
-    babyPenguin.style.zIndex =
-      penguinPosition.y > player.y ? 6 : 4;
-
-  } else {
-
-    animatedPlayer.classList.remove("walking");
-    babyPenguin.classList.remove("walking");
-
-  }
-
-  previousPlayerPosition.x = player.x;
-  previousPlayerPosition.y = player.y;
-
-  requestAnimationFrame(animateCompanions);
-
-}
-
-requestAnimationFrame(animateCompanions);
-
-</script>
-
-<script>
-
-
-<style>
-
-/* NEW COMPANION */
-
-#aahanCharacter {
-  position: absolute;
-  width: 40px;
-  height: 56px;
-  transform: translate(-50%, -100%);
-  pointer-events: none;
-  z-index: 5;
-}
-
-#aahanCharacter svg {
-  width: 100%;
-  height: 100%;
-}
-
-#aahanCharacter.walking .left-leg {
-  animation: walkingLeg .35s infinite alternate;
-}
-
-#aahanCharacter.walking .right-leg {
-  animation: walkingLeg .35s infinite alternate-reverse;
-}
-
-#aahanCharacter.walking .left-arm {
-  animation: walkingLeg .35s infinite alternate-reverse;
-}
-
-#aahanCharacter.walking .right-arm {
-  animation: walkingLeg .35s infinite alternate;
-}
-
-#movieMission {
-  background: #fffaf0;
-  border: 2px solid #b59acb;
-  border-radius: 12px;
-  margin: 12px;
-  padding: 15px;
-  text-align: center;
-}
-
-/* CINEMA SCREEN */
-
-#storyCinema {
-  position: fixed;
-  inset: 0;
-  background: #201a2c;
-  color: #fff5e7;
-  z-index: 200;
-  overflow-y: auto;
-  text-align: center;
-  padding: 20px 12px;
-}
-
-.movie-screen {
-  max-width: 750px;
-  margin: 20px auto;
-  background: #fff4dc;
-  border: 8px solid #9274aa;
-  border-radius: 15px;
-  overflow: hidden;
-  color: #654d78;
-}
-
-.movie-stage {
-  height: 260px;
-  position: relative;
-  overflow: hidden;
-  background: #e2d5ee;
-  transition: background .6s;
-}
-
-.movie-person {
-  position: absolute;
-  bottom: 45px;
-  width: 75px;
-  height: 105px;
-  animation: movieBounce 1.4s infinite ease-in-out;
-}
-
-.movie-person svg {
-  width: 100%;
-  height: 100%;
-}
-
-.movie-aahan {
-  left: 22%;
-}
-
-.movie-pavni {
-  right: 22%;
-  animation-delay: .3s;
-}
-
-.movie-prop {
-  position: absolute;
-  left: 50%;
-  bottom: 50px;
-  transform: translateX(-50%);
-  font-size: 42px;
-  z-index: 4;
-  animation: propBounce 1.5s infinite;
-}
-
-.movie-heart {
-  position: absolute;
-  font-size: 25px;
-  color: #d78ba9;
-  animation: riseHeart 2s infinite;
-}
-
-.movie-floor {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  height: 45px;
-  background: #b5a1c5;
-}
-
-#sceneTitle {
-  font-size: 23px;
-  padding: 15px;
-  margin: 0;
-}
-
-#sceneCaption {
-  padding: 0 15px 20px;
-  margin: 0;
-}
-
-.movie-progress {
-  height: 5px;
-  background: #5e4b70;
-  max-width: 750px;
-  margin: auto;
-}
-
-#movieProgressBar {
-  height: 100%;
-  width: 0;
-  background: #e6c4f2;
-  transition: width .2s linear;
-}
-
-@keyframes movieBounce {
-  0%,100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-
-@keyframes propBounce {
-  0%,100% {
-    transform: translateX(-50%) rotate(-5deg);
-  }
-  50% {
-    transform: translateX(-50%) rotate(5deg)
-               translateY(-5px);
-  }
-}
-
-@keyframes riseHeart {
-  0% {
-    opacity: 0;
-    transform: translateY(20px) scale(.6);
-  }
-  30% { opacity: 1; }
-  100% {
-    opacity: 0;
-    transform: translateY(-65px) scale(1.2);
-  }
-}
-
-</style>
-
-<script>
-
-/* ==============================
-   IMPROVED MAP COLLISIONS
-   ============================== */
-
-const pavedPaths = [
-
-  // Bridge
-  [785, 835, 880, 928],
-
-  // Entrance plaza
-  [770, 715, 900, 850],
-
-  // Lower horizontal street
-  [365, 710, 1370, 738],
-
-  // Path below sunflower beds
-  [445, 805, 1220, 825],
-
-  // Left lower plaza
-  [365, 735, 620, 775],
-
-  // Right lower plaza
-  [1040, 735, 1260, 775],
-
-  // Around the left flower bed
-  [595, 710, 625, 825],
-
-  // Around the right flower bed
-  [1035, 710, 1060, 825],
-
-  // Left side of fountain
-  [635, 525, 720, 815],
-
-  // Right side of fountain
-  [945, 525, 1035, 815],
-
-  // Street above fountain
-  [110, 525, 1535, 555],
-
-  // Ice cream entrance
-  [215, 516, 285, 555],
-
-  // Cafe entrance
-  [590, 505, 655, 555],
-
-  // Cinema entrance
-  [1030, 500, 1100, 555],
-
-  // Shop entrance
-  [1380, 516, 1460, 555],
-
-  // Manish Mart entrance
-  [420, 705, 510, 738],
-
-  // College entrance
-  [1145, 705, 1230, 738],
-
-  // Western street
-  [220, 545, 280, 685],
-
-  // Western connecting path
-  [120, 680, 380, 700],
-
-  // Path beside KFC
-  [365, 680, 410, 890],
-
-  // KFC front entrance
-  [125, 875, 410, 895],
-
-  // Eastern street
-  [1370, 545, 1420, 738],
-
-  // Eastern connecting path
-  [1260, 710, 1420, 738],
-
-  // Path to staircase
-  [800, 360, 865, 555],
-
-  // Staircase to heart
-  [790, 240, 875, 370]
-
-];
-
-function onPavement(x, y) {
-
-  if (visited.size < 7 && y < 370) {
-    return false;
-  }
-
-  return pavedPaths.some(([x1,y1,x2,y2]) =>
-    x >= x1 &&
-    x <= x2 &&
-    y >= y1 &&
-    y <= y2
-  );
-
-}
-
-/* ==============================
-   CREATE AAHAN'S CHARACTER
-   ============================== */
-
-const aahanSprite = `
-<svg viewBox="0 0 42 58"
-     shape-rendering="crispEdges">
-
-  <ellipse cx="21" cy="55"
-           rx="15" ry="3" fill="#0003"/>
-
-  <g class="left-leg">
-    <rect x="12" y="41" width="8"
-          height="12" fill="#414659"/>
-    <rect x="10" y="51" width="11"
-          height="5" fill="#fff6e4"/>
-  </g>
-
-  <g class="right-leg">
-    <rect x="23" y="41" width="8"
-          height="12" fill="#414659"/>
-    <rect x="22" y="51" width="11"
-          height="5" fill="#fff6e4"/>
-  </g>
-
-  <g class="left-arm">
-    <rect x="6" y="29" width="8"
-          height="9" fill="#777d94"/>
-    <rect x="7" y="38" width="6"
-          height="8" fill="#efc3a0"/>
-  </g>
-
-  <g class="right-arm">
-    <rect x="28" y="29" width="8"
-          height="9" fill="#777d94"/>
-    <rect x="29" y="38" width="6"
-          height="8" fill="#efc3a0"/>
-  </g>
-
-  <rect x="13" y="28" width="16"
-        height="16" fill="#777d94"/>
-
-  <rect x="11" y="9" width="21"
-        height="20" fill="#efc3a0"/>
-
-  <!-- Wavy hair -->
-
-  <path d="M7 8 H11 V3 H17 V1 H23
-           V4 H29 V2 H34 V8 H37
-           V16 H30 V12 H23 V16 H17
-           V12 H10 V18 H7 Z"
-        fill="#302a30"/>
-
-  <!-- Glasses -->
-
-  <rect x="12" y="17" width="8"
-        height="6" fill="#775442"/>
-
-  <rect x="23" y="17" width="8"
-        height="6" fill="#775442"/>
-
-  <rect x="14" y="18" width="4"
-        height="4" fill="#f6dfc7"/>
-
-  <rect x="25" y="18" width="4"
-        height="4" fill="#f6dfc7"/>
-
-  <rect x="20" y="19" width="3"
-        height="2" fill="#775442"/>
-
-  <rect x="19" y="25" width="5"
-        height="2" fill="#ac756d"/>
-
-</svg>
-`;
-
-const aahanCharacter =
-  document.createElement("div");
-
-aahanCharacter.id = "aahanCharacter";
-aahanCharacter.innerHTML = aahanSprite;
-aahanCharacter.hidden = true;
-
-world.appendChild(aahanCharacter);
-
-let aahanJoined = false;
-
-try {
-  aahanJoined =
-    localStorage.getItem("aahanJoined") === "yes";
-} catch(e) {}
-
-aahanCharacter.hidden = !aahanJoined;
-
-
-/* ==============================
-   FOLLOW THE WALKING TRAIL
-   ============================== */
-
-let walkingTrail = [];
-
-let lastSafePosition = {
-  x: player.x,
-  y: player.y
-};
-
-let lastTrailPoint = {
-  x: player.x,
-  y: player.y
-};
-
-let aahanPosition = {
-  x: player.x,
-  y: player.y
-};
-
-function trailPosition(distanceBehind) {
-
-  let remaining = distanceBehind;
-
-  let previous = {
-    x: player.x,
-    y: player.y
-  };
-
-  for (let i = walkingTrail.length - 1;
-       i >= 0; i--) {
-
-    const point = walkingTrail[i];
-
-    const distance = Math.hypot(
-      point.x - previous.x,
-      point.y - previous.y
-    );
-
-    if (distance >= remaining && distance > 0) {
-
-      const ratio = remaining / distance;
-
-      return {
-        x: previous.x +
-           (point.x - previous.x) * ratio,
-        y: previous.y +
-           (point.y - previous.y) * ratio
-      };
-
-    }
-
-    remaining -= distance;
-    previous = point;
-
-  }
-
-  return previous;
-
-}
-
-function improvedMovement() {
-
-  if (playing) {
-
-    if (!onPavement(player.x, player.y)) {
-
-      if (onPavement(
-        player.x, lastSafePosition.y
-      )) {
-
-        player.y = lastSafePosition.y;
-
-      } else if (onPavement(
-        lastSafePosition.x, player.y
-      )) {
-
-        player.x = lastSafePosition.x;
-
-      } else {
-
-        player.x = lastSafePosition.x;
-        player.y = lastSafePosition.y;
-
-      }
-
-    }
-
-    lastSafePosition = {
-      x: player.x,
-      y: player.y
-    };
-
-    const moving = Math.hypot(
-      player.x - lastTrailPoint.x,
-      player.y - lastTrailPoint.y
-    ) > 1;
-
-    if (moving) {
-
-      walkingTrail.push({
-        x: player.x,
-        y: player.y
-      });
-
-      lastTrailPoint = {
-        x: player.x,
-        y: player.y
-      };
-
-      if (walkingTrail.length > 400) {
-        walkingTrail.shift();
-      }
-
-    }
-
-    const penguinTarget = trailPosition(
-      aahanJoined ? 90 : 45
-    );
-
-    penguinPosition.x = penguinTarget.x;
-    penguinPosition.y = penguinTarget.y;
-
-    babyPenguin.style.left =
-      penguinTarget.x + "px";
-
-    babyPenguin.style.top =
-      penguinTarget.y + "px";
-
-    babyPenguin.classList.toggle(
-      "walking", moving
-    );
-
-    if (aahanJoined) {
-
-      const target = trailPosition(45);
-
-      aahanPosition.x = target.x;
-      aahanPosition.y = target.y;
-
-      aahanCharacter.hidden = false;
-
-      aahanCharacter.style.left =
-        target.x + "px";
-
-      aahanCharacter.style.top =
-        target.y + "px";
-
-      aahanCharacter.classList.toggle(
-        "walking", moving
-      );
-
-    }
-
-    drawWorld();
-
-  }
-
-  requestAnimationFrame(improvedMovement);
-
-}
-
-requestAnimationFrame(improvedMovement);
-
-
-/* ==============================
-   SECRET CINEMA MISSION
-   ============================== */
-
-const movieMission =
-  document.createElement("div");
-
-movieMission.id = "movieMission";
-
-movieMission.hidden = !aahanJoined;
-
-movieMission.innerHTML = `
+ <div id="mission" hidden>
   <strong>🎬 One last surprise...</strong>
   <p>Aahan has joined your adventure!</p>
-  <p>Go to the movie theatre to watch
-     the story of us ♡</p>
-`;
+  <p>Go to the movie theatre to watch the story of us ♡</p>
+ </div>
 
-document.getElementById("game")
-        .appendChild(movieMission);
+</main>
 
+<section id="room" class="overlay" hidden>
+ <div class="panel">
+  <h2 id="title"></h2>
+  <div id="content"></div>
+  <button id="collect">Collect memory 🌻</button>
+  <button id="back">Back to town</button>
+ </div>
+</section>
 
-const joinButton =
-  document.createElement("button");
+<section id="movie" class="overlay" hidden>
 
-joinButton.textContent =
-  "Continue our adventure together ♡";
-
-joinButton.style.marginTop = "20px";
-
-document.querySelector("#heart .letter")
-        .appendChild(joinButton);
-
-
-joinButton.onclick = function() {
-
-  aahanJoined = true;
-
-  try {
-    localStorage.setItem("aahanJoined", "yes");
-  } catch(e) {}
-
-  aahanCharacter.hidden = false;
-
-  movieMission.hidden = false;
-
-  // Return to the heart entrance.
-
-  player.x = 830;
-  player.y = 250;
-
-  lastSafePosition = {
-    x: 830,
-    y: 250
-  };
-
-  lastTrailPoint = {
-    x: 830,
-    y: 250
-  };
-
-  walkingTrail = [];
-
-  closeHeart();
-
-  toast("Go to the cinema together! ♡");
-
-};
-
-
-/* ==============================
-   CREATE THE MOVIE SCREEN
-   ============================== */
-
-const storyCinema =
-  document.createElement("section");
-
-storyCinema.id = "storyCinema";
-storyCinema.hidden = true;
-
-storyCinema.innerHTML = `
+ <div class="movie-panel">
 
   <h1>🎬 The Story of Us</h1>
-
   <p>Aahan & Pavni</p>
 
-  <div class="movie-screen">
+  <canvas id="movieCanvas"
+          width="640"
+          height="360"></canvas>
 
-    <div id="movieStage" class="movie-stage">
+  <h2 id="sceneTitle"></h2>
+  <p id="sceneCaption"></p>
 
-      <div class="movie-floor"></div>
-
-      <div class="movie-person movie-aahan">
-        ${aahanSprite}
-      </div>
-
-      <div class="movie-person movie-pavni">
-        ${animatedPlayer.innerHTML}
-      </div>
-
-      <div id="movieProp"
-           class="movie-prop">📱</div>
-
-      <div class="movie-heart"
-           style="left:30%;top:65px">♡</div>
-
-      <div class="movie-heart"
-           style="right:30%;top:65px;
-                  animation-delay:.7s">♡</div>
-
-      <div class="movie-heart"
-           style="left:48%;top:40px;
-                  animation-delay:1.3s">♡</div>
-
-    </div>
-
-    <h2 id="sceneTitle"></h2>
-
-    <p id="sceneCaption"></p>
-
+  <div class="progress">
+   <div id="progressBar"></div>
   </div>
 
-  <div class="movie-progress">
-    <div id="movieProgressBar"></div>
-  </div>
+  <p id="sceneNumber"></p>
 
-  <p id="movieSceneNumber"></p>
+  <button id="replay" hidden>Watch again ♡</button>
+  <button id="exitMovie">Back to town</button>
 
-  <button id="replayMovie" hidden>
-    Watch again ♡
-  </button>
+ </div>
 
-  <button id="exitMovie">
-    Back to town
-  </button>
-
-`;
-
-document.body.appendChild(storyCinema);
-
-
-/* ==============================
-   THE SIX MOVIE SCENES
-   ============================== */
-
-const storyScenes = [
-
-  {
-    title: "Where it all began",
-    caption: "It all started with a message.",
-    prop: "📱 💬 📱",
-    background: "#d9c9ed"
-  },
-
-  {
-    title: "Our ice cream date",
-    caption: "A little scoop of happiness.",
-    prop: "🍦 🍦",
-    background: "#f4d6df"
-  },
-
-  {
-    title: "Our sushi date",
-    caption: "We definitely need to go here again.",
-    prop: "🍣 🍱 🍣",
-    background: "#d9e5cf"
-  },
-
-  {
-    title: "At the movies",
-    caption: "My favourite movie companion.",
-    prop: "🍿 🎬 🍿",
-    background: "#9c91ba"
-  },
-
-  {
-    title: "Our KFC date",
-    caption: "Good food and even better memories.",
-    prop: "🍗 🍟 🍗",
-    background: "#f1d7b8"
-  },
-
-  {
-    title: "Our late-night calls",
-    caption: "Even when we were apart.",
-    prop: "📱 ♡ 📱",
-    background: "#b5b7dc"
-  }
-
-];
-
-let movieTimer = null;
-let movieScene = 0;
-let movieStartedAt = 0;
-let progressTimer = null;
-
-function displayMovieScene() {
-
-  if (movieScene >= storyScenes.length) {
-
-    clearInterval(progressTimer);
-
-    document.getElementById("sceneTitle")
-      .textContent = "Six months of us ♡";
-
-    document.getElementById("sceneCaption")
-      .textContent =
-        "15 June 2026 • 15 December 2026";
-
-    document.getElementById("movieProp")
-      .textContent = "🌻 ♡ 🌻";
-
-    document.getElementById("movieStage")
-      .style.background = "#e6d2ee";
-
-    document.getElementById("movieProgressBar")
-      .style.width = "100%";
-
-    document.getElementById("movieSceneNumber")
-      .textContent = "The end... for now ♡";
-
-    document.getElementById("replayMovie")
-      .hidden = false;
-
-    return;
-
-  }
-
-  const scene = storyScenes[movieScene];
-
-  document.getElementById("sceneTitle")
-    .textContent = scene.title;
-
-  document.getElementById("sceneCaption")
-    .textContent = scene.caption;
-
-  document.getElementById("movieProp")
-    .textContent = scene.prop;
-
-  document.getElementById("movieStage")
-    .style.background = scene.background;
-
-  document.getElementById("movieSceneNumber")
-    .textContent =
-      "Scene " + (movieScene + 1) + " of 6";
-
-  movieTimer = setTimeout(function() {
-
-    movieScene++;
-    displayMovieScene();
-
-  }, 6000);
-
-}
-
-
-function playOurStory() {
-
-  closeRoom();
-
-  keys = {};
-
-  clearTimeout(movieTimer);
-  clearInterval(progressTimer);
-
-  storyCinema.hidden = false;
-
-  document.getElementById("replayMovie")
-    .hidden = true;
-
-  movieScene = 0;
-  movieStartedAt = Date.now();
-
-  displayMovieScene();
-
-  progressTimer = setInterval(function() {
-
-    const progress = Math.min(
-      100,
-      (Date.now() - movieStartedAt) /
-      36000 * 100
-    );
-
-    document.getElementById("movieProgressBar")
-      .style.width = progress + "%";
-
-  }, 200);
-
-}
-
-
-document.getElementById("replayMovie")
-  .onclick = playOurStory;
-
-
-document.getElementById("exitMovie")
-  .onclick = function() {
-
-    clearTimeout(movieTimer);
-    clearInterval(progressTimer);
-
-    storyCinema.hidden = true;
-
-    keys = {};
-
-  };
-
-
-/* OPEN THE SECRET MOVIE AT THE CINEMA */
-
-const originalOpenRoom = openRoom;
-
-openRoom = function(p) {
-
-  if (p.name === "Cinema" && aahanJoined) {
-
-    playOurStory();
-
-  } else {
-
-    originalOpenRoom(p);
-
-  }
-
-};
-
-</script>
+</section>
 
 <script>
 
-/* AAHAN'S UPDATED CHARACTER — NO GLASSES */
+"use strict";
 
-const updatedAahanSprite = aahanSprite.replace(
-  /<!-- Glasses -->[\s\S]*?(?=<rect x="19" y="25")/,
-  `
-  <!-- Normal animated eyes -->
+const $ = id => document.getElementById(id);
 
-  <g class="character-eyes">
+const W = 1648;
+const H = 928;
 
-    <rect x="14" y="18" width="4"
-          height="5" fill="#302a30"/>
+const memories = [
 
-    <rect x="25" y="18" width="4"
-          height="5" fill="#302a30"/>
+ ["Icecream Factory","🍦",250,540,
+ "icecream.jpeg",
+ "i miss being here it was so fun also we kissed for the first time so magical"],
 
-    <rect x="14" y="18" width="1"
-          height="2" fill="#ffffff"/>
+ ["Echoes Cafe","🍣",620,540,
+ "echoes.jpeg",
+ "well go here soon again for the sushi it was soooo yum"],
 
-    <rect x="25" y="18" width="1"
-          height="2" fill="#ffffff"/>
+ ["Cinema","🎬",1060,540,
+ "cinema.jpeg",
+ "the odyssey is my fav film of all time"],
 
-  </g>
+ ["Pavni's Shop","🎀",1415,540,
+ "shop.jpeg",
+ "coming here just to see you for 5 minutes was alwayss so cute"],
 
-  <!-- Eyebrows -->
+ ["Manish Mart","🛒",460,725,
+ "mart.mp4",
+ "stop rem thr video we recorded and never did anything ab it 🤣"],
 
-  <rect x="13" y="15" width="6"
-        height="2" fill="#302a30"/>
+ ["College","📚",1190,725,
+ "college.jpeg",
+ "i loved being at your college it was so fun baby"],
 
-  <rect x="24" y="15" width="6"
-        height="2" fill="#302a30"/>
+ ["KFC","🍗",250,885,
+ "kfc.jpeg",
+ "i miss that dog also this picture is so cute"]
 
-  <!-- Blush -->
+];
 
-  <rect x="11" y="24" width="5"
-        height="2" fill="#dfa09b"/>
+const heart = ["Aahan's Heart","❤️",830,245];
+const all = [...memories,heart];
 
-  <rect x="27" y="24" width="5"
-        height="2" fill="#dfa09b"/>
+let saved = new Set();
+let joined = false;
 
-  `
-);
+try{
+ saved = new Set(
+ JSON.parse(localStorage.getItem("anniversary5") || "[]")
+ .filter(n=>memories.some(p=>p[0]===n))
+ );
 
-/* Update Aahan in the town */
+ joined = saved.size===7 &&
+ localStorage.getItem("anniversary5joined")==="yes";
+}catch(e){}
 
-aahanCharacter.innerHTML = updatedAahanSprite;
+let current = null;
+let playing = false;
+let moviePlaying = false;
 
-/* Update Aahan in all movie scenes */
+const player = {
+ x:830,
+ y:890,
+ facing:1,
+ moving:false
+};
 
-document.querySelectorAll(".movie-aahan").forEach(
-  character => {
-    character.innerHTML = updatedAahanSprite;
+const penguin = {
+ x:830,
+ y:910,
+ facing:1,
+ moving:false
+};
+
+const aahan = {
+ x:830,
+ y:910,
+ facing:1,
+ moving:false
+};
+
+const keys = {};
+
+const canvas = $("world");
+const ctx = canvas.getContext("2d");
+
+const map = new Image();
+map.src = "./town.png";
+
+let camera = {x:0,y:0,s:1};
+
+
+/* =================================
+   INVISIBLE PATHWAY BOUNDARIES
+   ================================= */
+
+/*
+ Each rectangle is:
+ [left, top, right, bottom]
+
+ Adjacent rectangles overlap so that
+ the character can move between them.
+*/
+
+const paths = [
+
+ // Entrance bridge
+ [785,820,880,928],
+
+ // Central entrance
+ [760,700,910,850],
+
+ // Main upper street
+ [115,510,1530,565],
+
+ // Ice cream entrance
+ [210,505,290,565],
+
+ // Echoes entrance
+ [580,500,660,565],
+
+ // Cinema entrance
+ [1020,500,1100,565],
+
+ // Shop entrance
+ [1370,505,1460,565],
+
+ // Left side of fountain
+ [620,545,725,745],
+
+ // Right side of fountain
+ [940,545,1045,745],
+
+ // Lower street
+ [365,700,1420,750],
+
+ // Manish Mart entrance
+ [410,695,515,750],
+
+ // College entrance
+ [1140,695,1240,750],
+
+ // Left outer street
+ [220,545,285,700],
+
+ // Western connection
+ [120,675,410,710],
+
+ // KFC side path
+ [365,695,410,895],
+
+ // KFC entrance
+ [125,865,410,900],
+
+ // Right outer street
+ [1370,545,1430,750],
+
+ // Left flower bed edge
+ [595,735,635,825],
+
+ // Right flower bed edge
+ [1030,735,1070,825],
+
+ // Bottom walkway
+ [435,800,1230,835],
+
+ // Path towards heart
+ [795,350,870,545],
+
+ // Staircase
+ [785,235,880,375]
+
+];
+
+function walkable(x,y){
+
+ if(saved.size<7 && y<370)return false;
+
+ return paths.some(([l,t,r,b])=>
+ x>=l && x<=r && y>=t && y<=b
+ );
+
+}
+
+
+/* =================================
+   GAME SETUP
+   ================================= */
+
+function update(){
+
+ $("count").textContent =
+ "🌻 "+saved.size+" / 7 memories";
+
+ $("heartButton").hidden = saved.size!==7;
+ $("mission").hidden = !joined;
+
+}
+
+function resize(){
+
+ canvas.width = $("view").clientWidth;
+ canvas.height = $("view").clientHeight;
+
+ ctx.imageSmoothingEnabled=false;
+
+}
+
+window.addEventListener("resize",resize);
+
+$("start").onclick=()=>{
+
+ $("intro").hidden=true;
+ $("game").hidden=false;
+
+ playing=true;
+
+ resize();
+ update();
+
+};
+
+function clearKeys(){
+
+ Object.keys(keys).forEach(k=>keys[k]=false);
+
+}
+
+function near(){
+
+ return all
+ .map(p=>[p,Math.hypot(player.x-p[2],player.y-p[3])])
+ .sort((a,b)=>a[1]-b[1])
+ .find(a=>a[1]<90)?.[0];
+
+}
+
+
+/* =================================
+   PHOTOS AND VIDEOS
+   ================================= */
+
+function media(file,alt){
+
+ const el=document.createElement(
+ file.endsWith(".mp4")?"video":"img"
+ );
+
+ if(el.tagName==="VIDEO"){
+
+  el.controls=true;
+  el.playsInline=true;
+  el.preload="metadata";
+
+ }else{
+
+  el.alt=alt;
+
+ }
+
+ el.src="./"+file;
+
+ el.addEventListener("error",()=>{
+
+  const message=document.createElement("p");
+  message.textContent="Unable to load "+file;
+  el.after(message);
+
+ },{once:true});
+
+ return el;
+
+}
+
+function openPlace(p){
+
+ if(!p)return;
+
+ if(p===heart && saved.size!==7){
+
+  $("status").textContent=
+  "Collect all seven memories first!";
+
+  return;
+
+ }
+
+ if(p[0]==="Cinema" && joined){
+
+  playMovie();
+  return;
+
+ }
+
+ current=p;
+ clearKeys();
+
+ $("title").textContent=p[1]+" "+p[0];
+ $("content").replaceChildren();
+
+ $("collect").hidden=p===heart;
+
+ if(p===heart){
+
+  showLetter();
+
+ }else{
+
+  $("content").append(media(p[4],p[0]));
+
+  const caption=document.createElement("p");
+  caption.textContent=p[5];
+
+  $("content").append(caption);
+
+  $("collect").disabled=saved.has(p[0]);
+
+  $("collect").textContent=
+  saved.has(p[0])
+  ?"Memory collected ♡"
+  :"Collect memory 🌻";
+
+ }
+
+ $("room").hidden=false;
+ $("room").scrollTop=0;
+
+}
+
+$("collect").onclick=()=>{
+
+ if(!current || current===heart)return;
+
+ saved.add(current[0]);
+
+ try{
+ localStorage.setItem(
+ "anniversary5",JSON.stringify([...saved])
+ );
+ }catch(e){}
+
+ update();
+
+ $("collect").disabled=true;
+ $("collect").textContent="Memory collected ♡";
+
+ $("status").textContent=
+ saved.size===7
+ ?"Aahan's Heart is unlocked! ❤️"
+ :"Memory collected! 🌻";
+
+};
+
+function closeRoom(){
+
+ document.querySelectorAll("video")
+ .forEach(v=>v.pause());
+
+ $("room").hidden=true;
+ current=null;
+ clearKeys();
+
+}
+
+$("back").onclick=closeRoom;
+
+$("enter").onclick=()=>{
+
+ const p=near();
+
+ if(p)openPlace(p);
+ else $("status").textContent=
+ "Move closer to a memory marker.";
+
+};
+
+$("heartButton").onclick=()=>openPlace(heart);
+
+
+/* =================================
+   ANNIVERSARY LETTER
+   ================================= */
+
+function showLetter(){
+
+ const letter=document.createElement("div");
+ letter.className="letter";
+
+ letter.innerHTML=
+ "<div>🌻 ♡ 🌻</div><h2>My baby ♡</h2>";
+
+ letter.append(media("pavni.jpeg","Pavni"));
+
+ const paragraphs=[
+
+ "Baby,",
+
+ "You are the owner of my heart",
+
+ "You own me my heart my life everything",
+
+ "These 6 months have been the most magical experience of my life and now I finally know what love is and love is you baby.",
+
+ "I never imagined loving someone so much I Never realised I am capable of loving anyone so much until I found you and my life is now better than ever",
+
+ "Youre my everything and I love you so",
+
+ "Yours forever",
+
+ "Aahan"
+
+ ];
+
+ paragraphs.forEach(text=>{
+
+  const p=document.createElement("p");
+  p.textContent=text;
+  letter.append(p);
+
+ });
+
+ const ending=document.createElement("h3");
+
+ ending.textContent="Happy six months ♡";
+ letter.append(ending);
+
+ const join=document.createElement("button");
+
+ join.textContent=
+ "Continue our adventure together ♡";
+
+ join.onclick=()=>{
+
+  joined=true;
+
+  try{
+   localStorage.setItem(
+   "anniversary5joined","yes"
+   );
+  }catch(e){}
+
+  player.x=830;
+  player.y=250;
+
+  aahan.x=830;
+  aahan.y=275;
+
+  penguin.x=830;
+  penguin.y=300;
+
+  trail=[
+   {x:830,y:320},
+   {x:830,y:300},
+   {x:830,y:275},
+   {x:830,y:250}
+  ];
+
+  closeRoom();
+  update();
+
+  $("status").textContent=
+  "Go to the cinema together! ♡";
+
+ };
+
+ letter.append(join);
+
+ $("content").append(letter);
+
+}
+
+
+/* =================================
+   PIXEL ART DRAWING HELPERS
+   ================================= */
+
+function rect(c,color,x,y,w,h){
+
+ c.fillStyle=color;
+ c.fillRect(
+ Math.round(x),Math.round(y),
+ Math.round(w),Math.round(h)
+ );
+
+}
+
+function drawPerson(c,x,y,type,time,moving,facing=1,scale=1,action=""){
+
+ c.save();
+ c.translate(x,y);
+ c.scale(scale*facing,scale);
+
+ const isGirl=type==="pavni";
+
+ const step=moving?Math.sin(time/95)*5:0;
+
+ const bounce=moving
+ ?Math.abs(Math.sin(time/95))*2
+ :Math.sin(time/500)*.5;
+
+ c.fillStyle="#0002";
+ c.beginPath();
+ c.ellipse(0,0,15,4,0,0,Math.PI*2);
+ c.fill();
+
+ c.translate(0,-bounce);
+
+ const skin="#efc3a0";
+ const hair=isGirl?"#60402d":"#302a30";
+ const shirt=isGirl?"#b59acb":"#777d94";
+ const pants=isGirl?skin:"#414659";
+
+ // Animated legs
+
+ rect(c,pants,-9,-14+step,7,12);
+ rect(c,pants,2,-14-step,7,12);
+
+ rect(c,"#654d78",-11,-4+step,10,5);
+ rect(c,"#654d78",1,-4-step,10,5);
+
+ // Animated arms
+
+ const arm= moving?step:0;
+
+ const actionArm=action
+ ?Math.sin(time/260)*4-8
+ :0;
+
+ rect(c,shirt,-16,-30+arm,7,8);
+ rect(c,skin,-16,-23+arm+actionArm,6,10);
+
+ rect(c,shirt,9,-30-arm,7,8);
+ rect(c,skin,10,-23-arm+actionArm,6,10);
+
+ // Body
+
+ rect(c,shirt,-9,-31,18,19);
+
+ if(isGirl){
+
+  rect(c,shirt,-13,-18,26,10);
+  rect(c,"#d8bde9",-12,-11,24,3);
+
+ }else{
+
+  rect(c,"#414659",-9,-16,18,5);
+
+ }
+
+ // Hair
+
+ rect(c,hair,-15,-54,30,24);
+ rect(c,hair,-11,-58,22,7);
+
+ if(isGirl){
+
+  rect(c,hair,-15,-43,6,17);
+  rect(c,hair,9,-43,6,17);
+
+ }else{
+
+  rect(c,hair,-13,-59,7,7);
+  rect(c,hair,-3,-61,8,8);
+  rect(c,hair,7,-57,8,7);
+
+ }
+
+ // Face
+
+ rect(c,skin,-10,-46,20,17);
+
+ rect(c,hair,-12,-52,24,8);
+ rect(c,hair,-10,-45,7,3);
+
+ // Blinking eyes, no glasses
+
+ const blink=Math.floor(time/100)%49===0;
+
+ rect(c,"#302a30",-7,-40,3,blink?1:5);
+ rect(c,"#302a30",4,-40,3,blink?1:5);
+
+ if(!blink){
+
+  rect(c,"#fff",-7,-40,1,2);
+  rect(c,"#fff",4,-40,1,2);
+
+ }
+
+ rect(c,"#dfa09b",-10,-33,5,2);
+ rect(c,"#dfa09b",6,-33,5,2);
+
+ rect(c,"#ac756d",-2,-31,4,1);
+
+ if(isGirl){
+
+  // Lavender bow
+
+  rect(c,"#c7a4df",6,-60,7,7);
+  rect(c,"#c7a4df",14,-58,7,7);
+  rect(c,"#e5c8f2",11,-57,5,4);
+
+ }
+
+ // Held props for movie scenes
+
+ if(action){
+
+  c.font="12px sans-serif";
+  c.textAlign="center";
+
+  const props={
+   text:"📱",
+   icecream:"🍦",
+   sushi:"🍣",
+   chicken:"🍗",
+   call:"📱",
+   cinema:"🍿"
+  };
+
+  const py=action==="call"
+  ?-43
+  :-22+actionArm;
+
+  c.fillText(props[action]||"",15,py);
+
+ }
+
+ c.restore();
+
+}
+
+
+/* =================================
+   BABY PENGUIN
+   ================================= */
+
+function drawPenguin(c,x,y,time,moving,facing){
+
+ c.save();
+ c.translate(x,y);
+ c.scale(facing,1);
+
+ const step=moving?Math.sin(time/85)*3:0;
+
+ c.fillStyle="#0002";
+ c.beginPath();
+ c.ellipse(0,0,12,3,0,0,Math.PI*2);
+ c.fill();
+
+ if(moving)c.rotate(Math.sin(time/85)*.09);
+
+ // Moving feet
+
+ rect(c,"#eab260",-10,-4+step,9,5);
+ rect(c,"#eab260",2,-4-step,9,5);
+
+ // Wings
+
+ rect(c,"#777986",-16,-23+step,6,13);
+ rect(c,"#777986",10,-23-step,6,13);
+
+ // Body
+
+ rect(c,"#858793",-12,-34,24,29);
+ rect(c,"#858793",-8,-38,16,6);
+
+ // Fluffy head
+
+ rect(c,"#858793",-2,-41,5,6);
+
+ // White belly
+
+ rect(c,"#fff9ed",-8,-27,16,20);
+ rect(c,"#fff9ed",-9,-30,18,12);
+
+ // Eyes
+
+ rect(c,"#34343d",-7,-28,4,4);
+ rect(c,"#34343d",4,-28,4,4);
+
+ // Beak
+
+ rect(c,"#edb45e",-3,-21,7,4);
+
+ // Blush
+
+ rect(c,"#e8b3bc",-10,-22,4,2);
+ rect(c,"#e8b3bc",7,-22,4,2);
+
+ if(time%7000>5500){
+
+  c.fillStyle="#d78ba9";
+  c.font="16px Georgia";
+  c.textAlign="center";
+
+  c.fillText("♡",0,-48-(time%1500)/100);
+
+ }
+
+ c.restore();
+
+}
+
+
+/* =================================
+   COMPANION PATH FOLLOWING
+   ================================= */
+
+let trail=[
+ {x:830,y:920},
+ {x:830,y:910},
+ {x:830,y:890}
+];
+
+function trailPoint(distance){
+
+ let previous={x:player.x,y:player.y};
+
+ for(let i=trail.length-1;i>=0;i--){
+
+  const point=trail[i];
+
+  const d=Math.hypot(
+  point.x-previous.x,
+  point.y-previous.y
+  );
+
+  if(d>=distance && d>0){
+
+   const r=distance/d;
+
+   return{
+    x:previous.x+(point.x-previous.x)*r,
+    y:previous.y+(point.y-previous.y)*r
+   };
+
   }
-);
+
+  distance-=d;
+  previous=point;
+
+ }
+
+ return previous;
+
+}
+
+function follow(companion,distance){
+
+ const target=trailPoint(distance);
+
+ const dx=target.x-companion.x;
+ const dy=target.y-companion.y;
+
+ companion.moving=Math.hypot(dx,dy)>.2;
+
+ if(dx<-.2)companion.facing=-1;
+ if(dx>.2)companion.facing=1;
+
+ companion.x=target.x;
+ companion.y=target.y;
+
+}
+
+
+/* =================================
+   MOVEMENT AND COLLISIONS
+   ================================= */
+
+function move(dt){
+
+ const dx=Number(!!keys.right)-Number(!!keys.left);
+ const dy=Number(!!keys.down)-Number(!!keys.up);
+
+ const n=Math.hypot(dx,dy)||1;
+
+ const oldX=player.x;
+ const oldY=player.y;
+
+ const nx=player.x+dx/n*200*dt;
+ const ny=player.y+dy/n*200*dt;
+
+ // Check each axis independently.
+
+ if(walkable(nx,player.y))player.x=nx;
+ if(walkable(player.x,ny))player.y=ny;
+
+ player.moving=
+ Math.hypot(player.x-oldX,player.y-oldY)>.1;
+
+ if(dx<0)player.facing=-1;
+ if(dx>0)player.facing=1;
+
+ const last=trail[trail.length-1];
+
+ if(Math.hypot(player.x-last.x,player.y-last.y)>2){
+
+  trail.push({x:player.x,y:player.y});
+
+  if(trail.length>600)trail.shift();
+
+ }
+
+ if(joined)follow(aahan,48);
+
+ follow(penguin,joined?94:45);
+
+}
+
+
+/* =================================
+   KEYBOARD AND PHONE CONTROLS
+   ================================= */
+
+const dirs={
+
+ arrowup:"up",
+ arrowdown:"down",
+ arrowleft:"left",
+ arrowright:"right",
+
+ w:"up",
+ a:"left",
+ s:"down",
+ d:"right"
+
+};
+
+window.addEventListener("keydown",e=>{
+
+ if(!playing || current || moviePlaying)return;
+
+ const k=e.key.toLowerCase();
+
+ if(dirs[k]){
+
+  e.preventDefault();
+  keys[dirs[k]]=true;
+
+ }
+
+ if(k==="enter" && e.target.tagName!=="BUTTON"){
+
+  e.preventDefault();
+  $("enter").click();
+
+ }
+
+});
+
+window.addEventListener("keyup",e=>{
+
+ const direction=dirs[e.key.toLowerCase()];
+
+ if(direction)keys[direction]=false;
+
+});
+
+window.addEventListener("blur",clearKeys);
+
+document.querySelectorAll("[data-dir]").forEach(b=>{
+
+ b.onpointerdown=e=>{
+
+  e.preventDefault();
+
+  b.setPointerCapture(e.pointerId);
+
+  keys[b.dataset.dir]=true;
+
+ };
+
+ b.onpointerup=
+ b.onpointercancel=
+ b.onlostpointercapture=()=>{
+
+  keys[b.dataset.dir]=false;
+
+ };
+
+});
+
+canvas.onclick=e=>{
+
+ if(current || moviePlaying)return;
+
+ const r=canvas.getBoundingClientRect();
+
+ const x=(e.clientX-r.left)/camera.s+camera.x;
+ const y=(e.clientY-r.top)/camera.s+camera.y;
+
+ const p=all.find(p=>
+ Math.hypot(x-p[2],y-p[3])<45
+ );
+
+ if(p && Math.hypot(
+ player.x-p[2],player.y-p[3]
+ )<90){
+
+  openPlace(p);
+
+ }
+
+};
+
+
+/* =================================
+   DRAW THE TOWN
+   ================================= */
+
+function drawTown(time){
+
+ const s=Math.max(
+
+ canvas.width/W,
+ canvas.height/H,
+ canvas.width<700?.78:.95
+
+ );
+
+ const x=Math.max(0,Math.min(
+ player.x-canvas.width/s/2,
+ W-canvas.width/s
+ ));
+
+ const y=Math.max(0,Math.min(
+ player.y-canvas.height/s/2,
+ H-canvas.height/s
+ ));
+
+ camera={x,y,s};
+
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ ctx.setTransform(s,0,0,s,-x*s,-y*s);
+
+ if(map.complete && map.naturalWidth){
+
+  ctx.drawImage(map,0,0,W,H);
+
+ }else{
+
+  rect(ctx,"#a4af91",0,0,W,H);
+
+ }
+
+ // Memory markers
+
+ for(const p of all){
+
+  ctx.fillStyle="#fff9ed";
+
+  ctx.beginPath();
+  ctx.arc(p[2],p[3]-12,19,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.font="23px sans-serif";
+  ctx.textAlign="center";
+
+  let icon=p[1];
+
+  if(p===heart && saved.size!==7)icon="🔒";
+
+  else if(saved.has(p[0]))icon="🌻";
+
+  if(p[0]==="Cinema" && joined)icon="🎬";
+
+  ctx.fillText(icon,p[2],p[3]-4);
+
+ }
+
+ // Draw characters in depth order.
+
+ const characters=[
+  {type:"pavni",position:player},
+  {type:"penguin",position:penguin}
+ ];
+
+ if(joined){
+
+  characters.push({
+   type:"aahan",
+   position:aahan
+  });
+
+ }
+
+ characters.sort(
+ (a,b)=>a.position.y-b.position.y
+ );
+
+ for(const character of characters){
+
+  const p=character.position;
+
+  if(character.type==="penguin"){
+
+   drawPenguin(ctx,p.x,p.y,time,
+   p.moving,p.facing);
+
+  }else{
+
+   drawPerson(ctx,p.x,p.y,character.type,
+   time,p.moving,p.facing,.85);
+
+  }
+
+ }
+
+ const p=near();
+
+ $("hint").textContent=p
+ ?p[1]+" "+p[0]+" · Press Enter"
+ :joined
+ ?"Go to the cinema together ♡"
+ :saved.size===7
+ ?"Aahan's Heart is unlocked! ❤️"
+ :"Explore and collect seven memories 🌻";
+
+}
+
+
+/* =================================
+   THE SECRET MOVIE
+   ================================= */
+
+const mc=$("movieCanvas").getContext("2d");
+
+const scenes=[
+
+ {
+  title:"Where it all began",
+  caption:"It all started with a message.",
+  action:"text",
+  color:"#d9c9ed"
+ },
+
+ {
+  title:"Our ice cream date",
+  caption:"A little scoop of happiness.",
+  action:"icecream",
+  color:"#f4d6df"
+ },
+
+ {
+  title:"Our sushi date",
+  caption:"We definitely need to go here again.",
+  action:"sushi",
+  color:"#d9e5cf"
+ },
+
+ {
+  title:"At the movies",
+  caption:"My favourite movie companion.",
+  action:"cinema",
+  color:"#514660"
+ },
+
+ {
+  title:"Our KFC date",
+  caption:"Good food and even better memories.",
+  action:"chicken",
+  color:"#f1d7b8"
+ },
+
+ {
+  title:"Our late-night calls",
+  caption:"Even when we were apart.",
+  action:"call",
+  color:"#77799f"
+ }
+
+];
+
+const sceneLength=6500;
+const movieDuration=sceneLength*scenes.length;
+
+let movieStart=0;
+let lastScene=-1;
+
+function playMovie(){
+
+ closeRoom();
+ clearKeys();
+
+ moviePlaying=true;
+ movieStart=performance.now();
+ lastScene=-1;
+
+ $("movie").hidden=false;
+ $("replay").hidden=true;
+
+}
+
+function stopMovie(){
+
+ moviePlaying=false;
+
+ $("movie").hidden=true;
+
+ clearKeys();
+
+}
+
+$("exitMovie").onclick=stopMovie;
+$("replay").onclick=playMovie;
+
+
+/* =================================
+   MOVIE SCENERY
+   ================================= */
+
+function movieText(text,x,y,size,color){
+
+ mc.font=size+"px Georgia";
+ mc.fillStyle=color;
+ mc.textAlign="center";
+ mc.fillText(text,x,y);
+
+}
+
+function floatingHearts(time){
+
+ for(let i=0;i<5;i++){
+
+  const phase=(time+i*650)%2500/2500;
+
+  mc.globalAlpha=Math.sin(phase*Math.PI);
+
+  movieText(
+  "♡",
+  180+i*70,
+  145-phase*95,
+  24,
+  "#d78ba9"
+  );
+
+ }
+
+ mc.globalAlpha=1;
+
+}
+
+function table(){
+
+ rect(mc,"#a77f68",210,255,220,18);
+ rect(mc,"#86614f",225,273,12,65);
+ rect(mc,"#86614f",403,273,12,65);
+
+}
+
+function windowScene(night){
+
+ rect(mc,"#fff5df",235,25,170,100);
+
+ rect(mc,night?"#424765":"#a7d1df",
+ 245,35,150,80);
+
+ rect(mc,"#fff5df",317,35,6,80);
+ rect(mc,"#fff5df",245,72,150,6);
+
+ if(night){
+
+  movieText("☾",350,65,25,"#fff4dc");
+
+ }
+
+}
+
+function drawMovie(time){
+
+ const elapsed=time-movieStart;
+
+ const index=Math.floor(elapsed/sceneLength);
+
+ mc.clearRect(0,0,640,360);
+
+ if(elapsed>=movieDuration){
+
+  rect(mc,"#e6d2ee",0,0,640,360);
+
+  drawPerson(mc,250,265,"aahan",
+  time,false,1,2.3);
+
+  drawPerson(mc,390,265,"pavni",
+  time,false,-1,2.3);
+
+  drawPenguin(mc,320,295,time,false,1);
+
+  floatingHearts(time);
+
+  movieText(
+  "Six months of us ♡",
+  320,65,32,"#654d78"
+  );
+
+  $("sceneTitle").textContent=
+  "Happy six months ♡";
+
+  $("sceneCaption").textContent=
+  "15 June 2026 • 15 December 2026";
+
+  $("sceneNumber").textContent=
+  "The end... for now ♡";
+
+  $("progressBar").style.width="100%";
+
+  $("replay").hidden=false;
+
+  return;
+
+ }
+
+ const scene=scenes[index];
+ const local=elapsed%sceneLength;
+
+ if(index!==lastScene){
+
+  $("sceneTitle").textContent=scene.title;
+  $("sceneCaption").textContent=scene.caption;
+
+  $("sceneNumber").textContent=
+  "Scene "+(index+1)+" of 6";
+
+  lastScene=index;
+
+ }
+
+ $("progressBar").style.width=
+ elapsed/movieDuration*100+"%";
+
+ rect(mc,scene.color,0,0,640,360);
+
+ rect(mc,"#b8a0b6",0,295,640,65);
+
+ if(scene.action==="text" ||
+ scene.action==="call"){
+
+  // Two separate rooms.
+
+  rect(mc,"#fff3e5",20,40,285,250);
+  rect(mc,"#eee0f6",335,40,285,250);
+
+  rect(mc,"#c4b1d6",310,0,20,360);
+
+  rect(mc,"#a88cb9",40,235,245,30);
+  rect(mc,"#b8a0c8",355,235,245,30);
+
+  drawPerson(mc,160,255,"aahan",
+  time,false,1,2.3,scene.action);
+
+  drawPerson(mc,480,255,"pavni",
+  time,false,-1,2.3,scene.action);
+
+  const messages=scene.action==="text"
+  ?["Hi ♡","♡","..."]
+  :["Hello ♡","♡","Talking..."];
+
+  const msg=messages[
+   Math.floor(local/1200)%messages.length
+  ];
+
+  movieText(msg,160,80,23,"#9275aa");
+  movieText("♡",480,80,30,"#b675a1");
+
+  floatingHearts(time);
+
+ }
+
+ else if(scene.action==="cinema"){
+
+  // Cinema screen with flickering picture.
+
+  rect(mc,"#292333",0,0,640,360);
+
+  rect(mc,"#b8a6ca",105,15,430,145);
+
+  rect(mc,
+  Math.floor(time/220)%2
+  ?"#e8e0d5":"#c9c6e2",
+  115,25,410,125);
+
+  movieText("✦  THE MOVIES  ✦",
+  320,90,25,"#6b597e");
+
+  for(let i=0;i<6;i++){
+
+   rect(mc,"#77516f",35+i*100,300,80,50);
+
+  }
+
+  rect(mc,"#925c7b",180,220,125,100);
+  rect(mc,"#925c7b",335,220,125,100);
+
+  drawPerson(mc,245,290,"aahan",
+  time,false,1,2.2,"cinema");
+
+  drawPerson(mc,395,290,"pavni",
+  time,false,-1,2.2,"cinema");
+
+  floatingHearts(time);
+
+ }
+
+ else{
+
+  // Cafe and restaurant scenes.
+
+  windowScene(false);
+
+  if(scene.action==="icecream"){
+
+   movieText("ICE CREAM",320,160,25,"#a46c91");
+
+  }
+
+  if(scene.action==="sushi"){
+
+   movieText("SUSHI",320,160,25,"#6d886b");
+
+  }
+
+  if(scene.action==="chicken"){
+
+   movieText("KFC",320,160,30,"#b65d66");
+
+  }
+
+  // Characters raise their food repeatedly.
+
+  drawPerson(mc,165,300,"aahan",
+  time,false,1,2.4,scene.action);
+
+  drawPerson(mc,475,300,"pavni",
+  time,false,-1,2.4,scene.action);
+
+  table();
+
+  const food={
+   icecream:"🍦  🍦",
+   sushi:"🍣  🍱  🍣",
+   chicken:"🍗  🍟  🍗"
+  };
+
+  movieText(food[scene.action],
+  320,253,28,"#654d78");
+
+  floatingHearts(time);
+
+ }
+
+ // Fade between scenes.
+
+ const fade=Math.max(
+ 0,
+ 1-local/400,
+ (local-(sceneLength-400))/400
+ );
+
+ if(fade>0){
+
+  mc.fillStyle=
+  "rgba(32,26,44,"+Math.min(1,fade)+")";
+
+  mc.fillRect(0,0,640,360);
+
+ }
+
+}
+
+
+/* =================================
+   MAIN GAME LOOP
+   ================================= */
+
+let last=0;
+
+function frame(time){
+
+ const dt=Math.min(.05,(time-last)/1000);
+ last=time;
+
+ if(playing){
+
+  if(!current && !moviePlaying){
+
+   move(dt);
+
+  }else{
+
+   player.moving=false;
+   penguin.moving=false;
+   aahan.moving=false;
+
+  }
+
+  drawTown(time);
+
+ }
+
+ if(moviePlaying){
+
+  drawMovie(time);
+
+ }
+
+ requestAnimationFrame(frame);
+
+}
+
+requestAnimationFrame(frame);
 
 </script>
 
