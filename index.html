@@ -3768,5 +3768,1826 @@ requestAnimationFrame(extraFrame);
 
 </script>
 
+<style>
+#dreamWorld{
+ position:fixed;
+ inset:0;
+ z-index:200;
+ overflow:auto;
+ background:#e9dfef;
+ padding:12px;
+}
+
+#dreamPanel{
+ max-width:850px;
+ margin:auto;
+ background:#fff9ed;
+ border:4px double #b59acb;
+ border-radius:20px;
+ padding:14px;
+}
+
+#dreamCanvas{
+ width:100%;
+ height:auto;
+ image-rendering:pixelated;
+ border:3px solid #b59acb;
+ border-radius:12px;
+ touch-action:manipulation;
+}
+
+#dreamActions{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:8px;
+ margin:12px 0;
+}
+
+#dreamPad{
+ display:grid;
+ grid-template-columns:repeat(3,52px);
+ grid-template-rows:repeat(2,45px);
+ gap:5px;
+ justify-content:center;
+ margin:12px auto;
+}
+
+#dreamPad button{
+ padding:0;
+ touch-action:none;
+}
+
+#dreamMessage{
+ min-height:28px;
+}
+
+#dreamEnter{
+ margin:8px;
+}
+</style>
+
+<section id="dreamWorld" hidden>
+
+ <div id="dreamPanel">
+
+  <p>🌻 ♡ 🌻</p>
+
+  <h1 id="dreamTitle">
+   Our Dream World
+  </h1>
+
+  <canvas id="dreamCanvas"
+   width="800" height="480">
+  </canvas>
+
+  <p id="dreamMessage">
+   A little world just for us.
+  </p>
+
+  <div id="dreamPad">
+
+   <button style="grid-column:2"
+    data-dream="up">↑</button>
+
+   <button style="grid-column:1;grid-row:2"
+    data-dream="left">←</button>
+
+   <button style="grid-column:2;grid-row:2"
+    data-dream="down">↓</button>
+
+   <button style="grid-column:3;grid-row:2"
+    data-dream="right">→</button>
+
+  </div>
+
+  <button id="dreamEnter">
+   Enter ♡
+  </button>
+
+  <div id="dreamActions"></div>
+
+ </div>
+
+</section>
+
+<script>
+(function(){
+
+const dc=$("dreamCanvas").getContext("2d");
+
+let dreamActive=false;
+let dreamRoom="outside";
+let dreamAction="";
+let actionStart=0;
+let dreamLast=0;
+let dreamParticles=[];
+let dreamKeys={};
+
+let hero={x:400,y:410,facing:1};
+let partner={x:445,y:425,facing:1};
+
+const fountain={
+ x:400,y:365
+};
+
+const cottage={
+ x:590,y:230
+};
+
+/* =================================
+   FOUNTAIN PORTAL
+   ================================= */
+
+function nearTownFountain(){
+
+ return joined &&
+ Math.hypot(player.x-835,player.y-635)<155;
+
+}
+
+const oldEnter=$("enter").onclick;
+
+$("enter").onclick=function(){
+
+ if(!dreamActive && nearTownFountain()){
+
+  openDream();
+  return;
+
+ }
+
+ oldEnter.call(this);
+
+};
+
+const oldTownClick=canvas.onclick;
+
+canvas.onclick=function(e){
+
+ const bounds=canvas.getBoundingClientRect();
+
+ const x=(e.clientX-bounds.left)/camera.s
+ +camera.x;
+
+ const y=(e.clientY-bounds.top)/camera.s
+ +camera.y;
+
+ if(nearTownFountain() &&
+ Math.hypot(x-835,y-635)<110){
+
+  openDream();
+  return;
+
+ }
+
+ oldTownClick.call(this,e);
+
+};
+
+/* =================================
+   DRAWING HELPERS
+   ================================= */
+
+function R(color,x,y,w,h){
+
+ rect(dc,color,x,y,w,h);
+
+}
+
+function T(text,x,y,size=22,color="#654d78"){
+
+ dc.fillStyle=color;
+ dc.font=size+"px Georgia";
+ dc.textAlign="center";
+ dc.fillText(text,x,y);
+
+}
+
+function E(text,x,y,size=28){
+
+ dc.font=size+"px sans-serif";
+ dc.textAlign="center";
+ dc.fillText(text,x,y);
+
+}
+
+function say(text){
+
+ $("dreamMessage").textContent=text;
+
+}
+
+function circle(color,x,y,radius){
+
+ dc.fillStyle=color;
+ dc.beginPath();
+ dc.arc(x,y,radius,0,Math.PI*2);
+ dc.fill();
+
+}
+
+function addButton(text,fn){
+
+ const b=document.createElement("button");
+
+ b.textContent=text;
+ b.onclick=fn;
+
+ $("dreamActions").append(b);
+
+}
+
+function burst(x,y,symbol="♡",count=8){
+
+ for(let i=0;i<count;i++){
+
+  dreamParticles.push({
+
+   x:x+Math.random()*40-20,
+   y:y,
+   life:1,
+   speed:0.5+Math.random()*1.5,
+   drift:Math.random()*2-1,
+   symbol:symbol
+
+  });
+
+ }
+
+}
+
+function drawParticles(dt){
+
+ dreamParticles.forEach(p=>{
+
+  p.y-=p.speed*dt*60;
+  p.x+=p.drift*dt*30;
+  p.life-=dt*.45;
+
+  dc.globalAlpha=Math.max(0,p.life);
+
+  T(p.symbol,p.x,p.y,24,"#d783ab");
+
+ });
+
+ dc.globalAlpha=1;
+
+ dreamParticles=dreamParticles.filter(
+  p=>p.life>0
+ );
+
+}
+
+/* =================================
+   ENTER AND EXIT DREAM WORLD
+   ================================= */
+
+function openDream(){
+
+ closeRoom();
+ clearKeys();
+
+ current={dreamWorld:true};
+
+ dreamActive=true;
+ dreamRoom="outside";
+
+ hero={x:400,y:410,facing:1};
+ partner={x:445,y:425,facing:1};
+
+ dreamKeys={};
+ dreamParticles=[];
+
+ $("dreamWorld").hidden=false;
+
+ showOutside();
+
+}
+
+function leaveDream(){
+
+ dreamActive=false;
+ dreamKeys={};
+
+ $("dreamWorld").hidden=true;
+
+ current=null;
+
+ clearKeys();
+
+ player.x=835;
+ player.y=735;
+
+ trail=[
+  {x:835,y:810},
+  {x:835,y:780},
+  {x:835,y:735}
+ ];
+
+ resize();
+
+ $("status").textContent=
+ "Welcome back from the dream world ♡";
+
+}
+
+function showOutside(){
+
+ dreamRoom="outside";
+ dreamAction="";
+
+ $("dreamTitle").textContent=
+ "Our Dream World 🌻";
+
+ $("dreamPad").hidden=false;
+ $("dreamEnter").hidden=false;
+
+ $("dreamActions").replaceChildren();
+
+ say("Explore the meadow and visit the cottage.");
+
+}
+
+/* =================================
+   SUNFLOWERS
+   ================================= */
+
+function sunflower(x,y,size,time,seed){
+
+ dc.save();
+
+ dc.translate(x,y);
+
+ dc.rotate(
+  Math.sin(time/950+seed)*.07
+ );
+
+ dc.scale(size,size);
+
+ R("#648c51",-2,-30,4,30);
+
+ R("#79a45b",-13,-15,13,6);
+ R("#79a45b",2,-23,12,6);
+
+ /* Golden petals */
+
+ for(let i=0;i<12;i++){
+
+  const angle=i*Math.PI/6;
+
+  R(
+   i%2?"#f6d15a":"#edb93e",
+   Math.cos(angle)*12-4,
+   -35+Math.sin(angle)*12-4,
+   8,8
+  );
+
+ }
+
+ circle("#805638",0,-35,8);
+
+ R("#b48b50",-4,-39,3,3);
+ R("#b48b50",2,-34,3,3);
+
+ dc.restore();
+
+}
+
+const flowers=[];
+
+for(let i=0;i<150;i++){
+
+ const x=15+((i*137)%770);
+ const y=175+((i*83)%295);
+
+ /* Keep paths and buildings clear */
+
+ if(x>345 && x<460)continue;
+ if(x>470 && y<320)continue;
+ if(x<310 && y<340)continue;
+
+ flowers.push({
+
+  x:x,
+  y:y,
+  size:.55+(y/480)*.55,
+  seed:i
+
+ });
+
+}
+
+flowers.sort((a,b)=>a.y-b.y);
+
+/* =================================
+   LAKE
+   ================================= */
+
+function drawLake(time){
+
+ dc.fillStyle="#83bdca";
+
+ dc.beginPath();
+
+ dc.ellipse(
+  165,245,145,90,
+  -.12,0,Math.PI*2
+ );
+
+ dc.fill();
+
+ dc.strokeStyle="#d0e8dc";
+ dc.lineWidth=5;
+ dc.stroke();
+
+ /* Animated ripples */
+
+ for(let i=0;i<18;i++){
+
+  const x=65+(i*47)%195;
+  const y=190+(i*31)%105;
+
+  const width=
+   15+Math.sin(time/700+i)*8;
+
+  R("#b7e0e3",x,y,width,2);
+
+ }
+
+ /* Lily pads */
+
+ for(let i=0;i<5;i++){
+
+  const x=85+i*37;
+  const y=270+Math.sin(i*2)*25;
+
+  circle("#729c65",x,y,10);
+
+  if(i%2===0){
+
+   circle("#e6b4d5",x,y-3,5);
+   circle("#f9d879",x,y-3,2);
+
+  }
+
+ }
+
+ /* Little duck */
+
+ const duckX=160+Math.sin(time/2500)*45;
+
+ circle("#fff6dd",duckX,230,10);
+ circle("#fff6dd",duckX+7,221,6);
+
+ R("#e5aa55",duckX+12,220,6,3);
+ R("#514b50",duckX+8,219,2,2);
+
+}
+
+/* =================================
+   COTTAGE EXTERIOR
+   ================================= */
+
+function drawCottage(time){
+
+ /* Shadow */
+
+ R("#86a66e",470,255,270,25);
+
+ /* Walls */
+
+ R("#f5e3c9",490,135,220,135);
+
+ for(let i=0;i<8;i++){
+
+  R("#e8d4bb",490,140+i*16,220,2);
+
+ }
+
+ /* Roof */
+
+ dc.fillStyle="#9e7eb4";
+
+ dc.beginPath();
+ dc.moveTo(460,145);
+ dc.lineTo(600,65);
+ dc.lineTo(740,145);
+ dc.closePath();
+ dc.fill();
+
+ for(let i=0;i<6;i++){
+
+  R(
+   "#b499c9",
+   480+i*17,
+   132-i*11,
+   240-i*34,
+   3
+  );
+
+ }
+
+ /* Chimney */
+
+ R("#ad8d8a",660,66,28,55);
+
+ for(let i=0;i<4;i++){
+
+  R("#8e777c",660,70+i*13,28,2);
+
+ }
+
+ /* Chimney smoke */
+
+ for(let i=0;i<4;i++){
+
+  const phase=(time/2000+i/4)%1;
+
+  dc.globalAlpha=(1-phase)*.5;
+
+  circle(
+   "#fff9ed",
+   674+phase*30,
+   60-phase*55,
+   7+phase*10
+  );
+
+ }
+
+ dc.globalAlpha=1;
+
+ /* Door */
+
+ R("#a586b7",570,190,55,80);
+ R("#c6acd8",576,197,43,65);
+
+ circle("#e5c46e",612,235,4);
+
+ /* Windows */
+
+ [510,640].forEach(x=>{
+
+  R("#ad8c75",x,165,48,48);
+  R("#f8e3a4",x+5,170,38,38);
+
+  R("#fff6df",x+22,170,4,38);
+  R("#fff6df",x+5,187,38,4);
+
+  R("#a17f68",x-4,213,56,8);
+
+  for(let i=0;i<5;i++){
+
+   circle("#d99bbd",x+i*10,210,5);
+
+  }
+
+ });
+
+ R("#b99d85",555,270,85,9);
+
+ T("Our little home",600,125,19,"#fff9ed");
+
+}
+
+/* =================================
+   MAGICAL FOUNTAIN
+   ================================= */
+
+function drawFountain(time){
+
+ dc.fillStyle="#b7a4c8";
+
+ dc.beginPath();
+ dc.ellipse(400,365,58,27,0,0,Math.PI*2);
+ dc.fill();
+
+ dc.fillStyle="#8cc6d7";
+
+ dc.beginPath();
+ dc.ellipse(400,360,48,19,0,0,Math.PI*2);
+ dc.fill();
+
+ R("#e3d7e9",392,320,16,42);
+
+ circle("#e3d7e9",400,318,14);
+
+ for(let i=0;i<12;i++){
+
+  const phase=(time/1100+i/12)%1;
+
+  const x=400+
+   Math.sin(i*2.4)*phase*40;
+
+  const y=315-
+   Math.sin(phase*Math.PI)*38+
+   phase*43;
+
+  circle("#e6f8fa",x,y,2.5);
+
+ }
+
+ T("✦",400,300,28,"#fff9ed");
+
+}
+
+/* =================================
+   OUTDOOR WORLD
+   ================================= */
+
+function drawOutside(time,dt){
+
+ R("#c4deeb",0,0,800,480);
+
+ circle("#fff0ad",110,60,35);
+
+ /* Distant hills */
+
+ dc.fillStyle="#a4bc98";
+
+ dc.beginPath();
+ dc.moveTo(0,155);
+ dc.quadraticCurveTo(160,45,320,150);
+ dc.quadraticCurveTo(520,30,800,150);
+ dc.lineTo(800,250);
+ dc.lineTo(0,250);
+ dc.fill();
+
+ R("#a8c68c",0,150,800,330);
+
+ /* Grass details */
+
+ for(let i=0;i<190;i++){
+
+  const x=(i*137)%800;
+  const y=160+(i*73)%320;
+
+  R("#94b77b",x,y,5,2);
+
+ }
+
+ /* Winding garden path */
+
+ dc.strokeStyle="#e4d3a9";
+ dc.lineWidth=48;
+ dc.lineCap="round";
+
+ dc.beginPath();
+ dc.moveTo(400,480);
+ dc.lineTo(400,340);
+ dc.quadraticCurveTo(450,280,595,280);
+ dc.stroke();
+
+ drawLake(time);
+ drawCottage(time);
+
+ flowers.forEach(f=>{
+
+  sunflower(
+   f.x,f.y,f.size,time,f.seed
+  );
+
+ });
+
+ drawFountain(time);
+
+ /* Butterflies */
+
+ for(let i=0;i<7;i++){
+
+  const x=80+i*100+
+   Math.sin(time/1400+i)*25;
+
+  const y=180+
+   Math.sin(time/850+i*2)*40;
+
+  const wing=4+
+   Math.abs(Math.sin(time/95))*5;
+
+  R("#d8b4e8",x-wing,y,wing,6);
+  R("#d8b4e8",x+1,y,wing,6);
+  R("#795f91",x,y,2,8);
+
+ }
+
+ /* Movement */
+
+ let dx=Number(!!dreamKeys.right)-
+ Number(!!dreamKeys.left);
+
+ let dy=Number(!!dreamKeys.down)-
+ Number(!!dreamKeys.up);
+
+ const length=Math.hypot(dx,dy)||1;
+
+ const moving=!!(dx||dy);
+
+ hero.x=Math.max(25,Math.min(
+  775,hero.x+dx/length*145*dt
+ ));
+
+ hero.y=Math.max(175,Math.min(
+  460,hero.y+dy/length*145*dt
+ ));
+
+ if(dx)hero.facing=dx>0?1:-1;
+
+ const targetX=hero.x-hero.facing*40;
+ const targetY=hero.y+15;
+
+ const followSpeed=Math.min(1,dt*5);
+
+ partner.x+=(targetX-partner.x)*followSpeed;
+ partner.y+=(targetY-partner.y)*followSpeed;
+
+ partner.facing=hero.facing;
+
+ drawPerson(
+  dc,partner.x,partner.y,
+  "aahan",time,moving,
+  partner.facing,1.05
+ );
+
+ drawPerson(
+  dc,hero.x,hero.y,
+  "pavni",time,moving,
+  hero.facing,1.05
+ );
+
+ drawPenguin(
+  dc,partner.x-30,partner.y+20,
+  time,moving,partner.facing
+ );
+
+ if(Math.hypot(
+  hero.x-400,hero.y-365
+ )<65){
+
+  say("Magical fountain · Return to town");
+
+ }else if(Math.hypot(
+  hero.x-595,hero.y-270
+ )<85){
+
+  say("Our cottage · Press Enter");
+
+ }else{
+
+  say("Explore our sunflower meadow 🌻");
+
+ }
+
+}
+
+/* =================================
+   COTTAGE MENU
+   ================================= */
+
+function openHouse(){
+
+ dreamRoom="house";
+ dreamAction="";
+
+ $("dreamTitle").textContent=
+ "Our Little Home ♡";
+
+ $("dreamPad").hidden=true;
+ $("dreamEnter").hidden=true;
+
+ $("dreamActions").replaceChildren();
+
+ addButton("🍳 Cook together",()=>{
+  openActivity("cook");
+ });
+
+ addButton("🌙 Relax in bed",()=>{
+  openActivity("bed");
+ });
+
+ addButton("🫧 Get ready",()=>{
+  openActivity("bath");
+ });
+
+ addButton("🐾 Play with Bori",()=>{
+  openActivity("bori");
+ });
+
+ addButton("♡ Couch date",()=>{
+  openActivity("couch");
+ });
+
+ addButton("📺 Watch TV",()=>{
+  openActivity("tv");
+ });
+
+ addButton("🌻 Go outside",showOutside);
+
+ say("Choose something to do together.");
+
+}
+
+/* =================================
+   INTERIOR DECORATIONS
+   ================================= */
+
+function interior(time,wall="#e7d7ec"){
+
+ R(wall,0,0,800,480);
+ R("#c6a78e",0,340,800,140);
+
+ /* Wooden floor */
+
+ for(let i=0;i<800;i+=80){
+
+  R("#b69780",i,340,2,140);
+
+ }
+
+ for(let i=0;i<3;i++){
+
+  R("#b69780",0,375+i*45,800,2);
+
+ }
+
+ /* Skirting board */
+
+ R("#a88eaa",0,328,800,12);
+
+ /* Window */
+
+ R("#a98c76",55,45,185,165);
+ R("#b8d9e3",65,55,165,145);
+
+ circle("#fff0b3",190,85,20);
+
+ R("#a8c68c",65,150,165,50);
+
+ R("#fff9ed",143,55,8,145);
+ R("#fff9ed",65,123,165,8);
+
+ /* Curtains */
+
+ R("#b79acb",45,40,27,180);
+ R("#b79acb",225,40,27,180);
+
+ R("#d7bde7",48,45,5,170);
+ R("#d7bde7",230,45,5,170);
+
+ /* Framed sunflower picture */
+
+ R("#9d806d",620,45,110,95);
+ R("#fff4dd",627,52,96,81);
+
+ sunflower(675,125,1.3,time,0);
+
+ /* House plant */
+
+ R("#bd8d79",730,285,45,45);
+
+ for(let i=0;i<5;i++){
+
+  circle(
+   "#7fa374",
+   750+Math.sin(i*2)*18,
+   275-i*9,
+   13
+  );
+
+ }
+
+ /* Rug */
+
+ dc.fillStyle="#bca1ce";
+
+ dc.beginPath();
+ dc.ellipse(400,410,235,50,0,0,Math.PI*2);
+ dc.fill();
+
+ dc.strokeStyle="#e9d7f0";
+ dc.lineWidth=4;
+ dc.stroke();
+
+}
+
+/* =================================
+   LIVING ROOM
+   ================================= */
+
+function couch(){
+
+ R("#9679ac",205,245,390,145);
+
+ R("#b89acb",225,230,350,100);
+
+ R("#cbb1da",225,300,170,65);
+ R("#cbb1da",405,300,170,65);
+
+ R("#a98bbb",190,295,45,95);
+ R("#a98bbb",565,295,45,95);
+
+ R("#806879",220,385,15,20);
+ R("#806879",565,385,15,20);
+
+ R("#e6d5eb",240,255,65,45);
+ R("#d5b3ce",495,255,65,45);
+
+}
+
+function drawHouse(time){
+
+ interior(time);
+ couch();
+
+ drawPerson(
+  dc,335,365,"aahan",
+  time,false,1,2.1
+ );
+
+ drawPerson(
+  dc,465,365,"pavni",
+  time,false,-1,2.1
+ );
+
+ drawPenguin(
+  dc,400,440,time,false,1
+ );
+
+ T("Home sweet home",400,75,34);
+
+}
+
+/* =================================
+   ACTIVITY MENU
+   ================================= */
+
+function openActivity(type){
+
+ dreamRoom=type;
+ dreamAction="";
+ actionStart=0;
+ dreamParticles=[];
+
+ $("dreamActions").replaceChildren();
+
+ const titles={
+
+  cook:"Cooking Together",
+  bed:"A Cozy Evening",
+  bath:"Getting Ready",
+  bori:"Playtime with Bori",
+  couch:"Our Couch Date",
+  tv:"Movie Night"
+
+ };
+
+ $("dreamTitle").textContent=titles[type];
+
+ function actionButton(text,action,message){
+
+  addButton(text,()=>{
+
+   dreamAction=action;
+   actionStart=performance.now();
+
+   say(message);
+
+  });
+
+ }
+
+ if(type==="cook"){
+
+  actionButton(
+   "Chop vegetables 🥕",
+   "chop","Preparing dinner together."
+  );
+
+  actionButton(
+   "Stir the pan 🍳",
+   "stir","Something delicious is cooking!"
+  );
+
+  actionButton(
+   "Dinner is ready ♡",
+   "serve","Dinner for two."
+  );
+
+ }
+
+ if(type==="bed"){
+
+  actionButton(
+   "Get cozy under the blanket",
+   "cozy","A peaceful evening together."
+  );
+
+  actionButton(
+   "Send a heart ♡",
+   "heart","Sweet dreams."
+  );
+
+ }
+
+ if(type==="bath"){
+
+  actionButton(
+   "Brush teeth",
+   "brush","Getting ready for the day."
+  );
+
+  actionButton(
+   "Make bubbles 🫧",
+   "bubbles","Bubbles everywhere!"
+  );
+
+ }
+
+ if(type==="bori"){
+
+  actionButton(
+   "Throw the ball",
+   "ball","Go get it, Bori!"
+  );
+
+  actionButton(
+   "Pet Bori ♡",
+   "pet","Happy little Bori."
+  );
+
+ }
+
+ if(type==="couch"){
+
+  actionButton(
+   "Share a kiss ♡",
+   "kiss","A little moment together."
+  );
+
+  actionButton(
+   "Send hearts",
+   "heart","Our cozy little home."
+  );
+
+ }
+
+ if(type==="tv"){
+
+  actionButton(
+   "Turn on TV",
+   "watch","Movie night begins!"
+  );
+
+  actionButton(
+   "Change channel",
+   "channel","Something new to watch."
+  );
+
+  actionButton(
+   "Share popcorn 🍿",
+   "popcorn","Popcorn for two."
+  );
+
+ }
+
+ addButton("Back to cottage",openHouse);
+
+ say("Enjoy your little moment together.");
+
+}
+
+/* =================================
+   COOKING ANIMATION
+   ================================= */
+
+function drawKitchen(time){
+
+ interior(time,"#e0e8d5");
+
+ /* Kitchen cupboards */
+
+ for(let i=0;i<5;i++){
+
+  R("#a9b99b",280+i*85,55,78,100);
+  R("#d3dec8",287+i*85,62,64,85);
+
+  circle("#9b826c",340+i*85,105,3);
+
+ }
+
+ /* Stove */
+
+ R("#a8a2ab",490,220,220,140);
+ R("#55535c",480,210,240,20);
+
+ for(let i=0;i<3;i++){
+
+  circle("#39373d",530+i*70,219,18);
+
+ }
+
+ const elapsed=time-actionStart;
+
+ const stirring=dreamAction==="stir";
+
+ drawPerson(
+  dc,230,345,"aahan",
+  time,dreamAction==="chop",
+  1,2.3
+ );
+
+ drawPerson(
+  dc,590,345,"pavni",
+  time,stirring,-1,2.3
+ );
+
+ /* Kitchen island */
+
+ R("#9e826b",130,295,280,90);
+ R("#d5bda0",115,280,310,20);
+
+ E("🥕",180,278,30);
+ E("🥦",230,278,30);
+ E("🍅",280,278,30);
+
+ if(dreamAction==="chop"){
+
+  E("🥄",260,250+
+   Math.sin(time/100)*10,28);
+
+ }
+
+ /* Frying pan */
+
+ R("#48464d",525,210,95,12);
+ R("#48464d",615,213,65,7);
+
+ E("🍳",570,209,38);
+
+ if(stirring){
+
+  E("🥄",570+Math.sin(time/200)*25,
+   185,30);
+
+ }
+
+ /* Steam */
+
+ for(let i=0;i<5;i++){
+
+  const phase=(time/1500+i/5)%1;
+
+  dc.globalAlpha=1-phase;
+
+  T("~",540+i*15,
+   195-phase*65,25,"#ffffff");
+
+ }
+
+ dc.globalAlpha=1;
+
+ if(dreamAction==="serve"){
+
+  R("#fff9ed",145,265,250,24);
+
+  E("🍝",200,273,38);
+  E("🍝",340,273,38);
+
+  T("Dinner for two ♡",270,235,23);
+
+ }
+
+}
+
+/* =================================
+   COZY BEDROOM
+   ================================= */
+
+function drawBedroom(time){
+
+ interior(time,"#e5d9ed");
+
+ /* Night window */
+
+ R("#515778",65,55,165,145);
+
+ circle("#fff3ce",185,85,22);
+ circle("#515778",195,79,20);
+
+ for(let i=0;i<12;i++){
+
+  T("✦",75+(i*37)%145,
+   65+(i*29)%125,9,"#fff9ed");
+
+ }
+
+ /* Bed frame */
+
+ R("#997cae",200,190,400,230);
+ R("#b79acb",215,175,370,75);
+
+ R("#fff5e7",220,235,360,165);
+
+ /* Pillows */
+
+ R("#e4cde9",235,240,145,65);
+ R("#e4cde9",420,240,145,65);
+
+ /* Resting characters */
+
+ drawPerson(
+  dc,310,350,"aahan",
+  time,false,1,2
+ );
+
+ drawPerson(
+  dc,490,350,"pavni",
+  time,false,-1,2
+ );
+
+ /* Blanket */
+
+ const blanketY=
+  dreamAction==="cozy"?275:315;
+
+ R("#b69ace",220,blanketY,
+  360,400-blanketY);
+
+ R("#d4bde4",220,blanketY,360,12);
+
+ for(let x=240;x<580;x+=40){
+
+  T("♡",x,370,20,"#e7d7ef");
+
+ }
+
+ /* Bedside lamps */
+
+ [130,625].forEach(x=>{
+
+  R("#a98c76",x,325,65,65);
+  R("#806879",x+30,270,5,55);
+
+  R("#f4dba0",x+10,245,45,35);
+
+ });
+
+ drawPenguin(
+  dc,400,440,time,false,1
+ );
+
+ if(dreamAction==="heart" ||
+ dreamAction==="cozy"){
+
+  T("♡",400,175+
+   Math.sin(time/500)*7,42,"#d783ab");
+
+ }
+
+}
+
+/* =================================
+   BATHROOM / MORNING ROUTINE
+   ================================= */
+
+function drawBathroom(time){
+
+ R("#d9e5e8",0,0,800,480);
+
+ /* Wall tiles */
+
+ for(let x=0;x<800;x+=65){
+
+  R("#f5f4ef",x,0,2,480);
+
+ }
+
+ for(let y=0;y<480;y+=55){
+
+  R("#f5f4ef",0,y,800,2);
+
+ }
+
+ /* Mirrors */
+
+ [160,470].forEach(x=>{
+
+  R("#aa91be",x,45,170,155);
+  R("#b9d8df",x+8,53,154,139);
+
+  R("#e8f5f6",x+20,65,7,100);
+
+ });
+
+ drawPerson(
+  dc,245,350,"aahan",
+  time,dreamAction==="brush",
+  1,2.4
+ );
+
+ drawPerson(
+  dc,555,350,"pavni",
+  time,dreamAction==="brush",
+  -1,2.4
+ );
+
+ /* Sinks */
+
+ [145,455].forEach(x=>{
+
+  R("#fff9ed",x,285,200,45);
+  R("#b59acb",x+15,330,170,100);
+
+  R("#8b929c",x+95,250,8,35);
+  R("#8b929c",x+95,250,22,7);
+
+  E("🪥",x+40,280,25);
+
+ });
+
+ if(dreamAction==="bubbles"){
+
+  for(let i=0;i<22;i++){
+
+   const phase=(time/2500+i/22)%1;
+
+   const x=40+(i*97)%720+
+   Math.sin(time/700+i)*10;
+
+   dc.globalAlpha=.7*(1-phase);
+
+   circle(
+    "#ffffff",x,
+    390-phase*350,
+    5+i%9
+   );
+
+  }
+
+  dc.globalAlpha=1;
+
+ }
+
+}
+
+/* =================================
+   BORI PLAYTIME
+   ================================= */
+
+function drawBori(x,y,time,happy){
+
+ const bounce=happy
+  ?Math.abs(Math.sin(time/130))*12
+  :0;
+
+ dc.save();
+
+ dc.translate(x,y-bounce);
+
+ /* Little fluffy companion */
+
+ R("#c4a38a",-24,-28,48,28);
+ R("#d6b79c",-18,-42,36,25);
+
+ R("#9b7964",-25,-42,12,24);
+ R("#9b7964",13,-42,12,24);
+
+ R("#fff1dd",-12,-26,24,15);
+
+ R("#40343b",-10,-32,4,5);
+ R("#40343b",6,-32,4,5);
+
+ R("#40343b",-4,-21,8,5);
+
+ R("#c4a38a",-20,-5,10,10);
+ R("#c4a38a",10,-5,10,10);
+
+ /* Wagging tail */
+
+ dc.save();
+ dc.translate(23,-20);
+ dc.rotate(Math.sin(time/110)*.5);
+
+ R("#c4a38a",0,-4,18,8);
+
+ dc.restore();
+
+ R("#b59acb",-16,-13,32,5);
+
+ dc.restore();
+
+}
+
+function drawBoriGarden(time){
+
+ R("#c6dfec",0,0,800,480);
+ R("#a5c58b",0,180,800,300);
+
+ for(let i=0;i<18;i++){
+
+  sunflower(
+   25+i*44,215,1,time,i
+  );
+
+ }
+
+ for(let i=0;i<8;i++){
+
+  R("#fff3df",i*110,140,12,90);
+
+ }
+
+ R("#fff3df",0,165,800,10);
+ R("#fff3df",0,205,800,10);
+
+ drawPerson(
+  dc,200,390,"aahan",
+  time,false,1,2.1
+ );
+
+ drawPerson(
+  dc,340,390,"pavni",
+  time,false,-1,2.1
+ );
+
+ let bx=475;
+ let ballX=390;
+ let ballY=370;
+
+ if(dreamAction==="ball"){
+
+  const elapsed=Math.max(
+   0,time-actionStart
+  );
+
+  const progress=Math.min(
+   1,elapsed/1400
+  );
+
+  ballX=390+progress*300;
+
+  ballY=370-
+   Math.sin(progress*Math.PI)*130;
+
+  bx=475+
+   Math.sin(
+    Math.min(1,elapsed/3000)*Math.PI
+   )*210;
+
+ }
+
+ if(dreamAction==="pet"){
+
+  bx=395;
+
+  T("♡",395,295,36,"#d783ab");
+
+ }
+
+ circle("#b58bc9",ballX,ballY,12);
+ circle("#dfc5ed",ballX-4,ballY-4,4);
+
+ drawBori(
+  bx,400,time,
+  dreamAction==="ball" ||
+  dreamAction==="pet"
+ );
+
+ T("Bori ♡",bx,445,22);
+
+}
+
+/* =================================
+   COUCH DATE
+   ================================= */
+
+function drawCouchDate(time){
+
+ interior(time);
+ couch();
+
+ const elapsed=Math.max(
+  0,time-actionStart
+ );
+
+ const approach=dreamAction==="kiss"
+  ?Math.min(1,elapsed/1600)
+  :0;
+
+ const ax=320+approach*50;
+ const px=480-approach*50;
+
+ drawPerson(
+  dc,ax,365,"aahan",
+  time,false,1,2.3
+ );
+
+ drawPerson(
+  dc,px,365,"pavni",
+  time,false,-1,2.3
+ );
+
+ if(dreamAction==="kiss" &&
+ approach>=1){
+
+  T("♡",400,190,52,"#d783ab");
+
+  T("♡",350,165+
+   Math.sin(time/450)*10,
+   25,"#d783ab");
+
+  T("♡",450,165+
+   Math.sin(time/450+1)*10,
+   25,"#d783ab");
+
+ }
+
+ if(dreamAction==="heart"){
+
+  T("♡",400,190,45,"#d783ab");
+
+ }
+
+ drawPenguin(
+  dc,400,445,time,false,1
+ );
+
+}
+
+/* =================================
+   TELEVISION NIGHT
+   ================================= */
+
+function drawTV(time){
+
+ interior(time,"#c8bdd9");
+
+ /* Television cabinet */
+
+ R("#987c68",235,205,330,65);
+
+ R("#45404e",240,55,320,180);
+ R("#292631",252,67,296,156);
+
+ if(dreamAction){
+
+  const channel=dreamAction==="channel";
+
+  R(channel?"#b8d8e6":"#a4c3b1",
+   260,75,280,140);
+
+  if(channel){
+
+   circle("#fff2af",480,105,20);
+
+   R("#85a776",260,155,280,60);
+
+   const cloudX=270+
+   (time/40)%190;
+
+   R("#fff9ed",cloudX,95,50,15);
+
+  }else{
+
+   const starX=280+
+   (time/20)%230;
+
+   T("✦",starX,125,30,"#fff9ed");
+
+   T("MOVIE NIGHT",400,165,22);
+
+  }
+
+ }
+
+ R("#bca2ce",205,320,390,105);
+
+ /* Characters facing the TV */
+
+ function backView(x,y,girl){
+
+  R(girl?"#b59acb":"#777d94",
+   x-35,y-60,70,65);
+
+  R(girl?"#60402d":"#302a30",
+   x-34,y-120,68,68);
+
+  if(girl){
+
+   R("#60402d",x-34,y-60,68,30);
+
+   R("#d4b3e8",x-10,y-85,20,10);
+
+  }
+
+ }
+
+ backView(320,390,false);
+ backView(480,390,true);
+
+ if(dreamAction==="popcorn"){
+
+  E("🍿",400,365,45);
+
+ }
+
+ drawPenguin(
+  dc,400,445,time,false,1
+ );
+
+}
+
+/* =================================
+   DREAM WORLD CONTROLS
+   ================================= */
+
+document.querySelectorAll(
+ "[data-dream]"
+).forEach(b=>{
+
+ b.onpointerdown=e=>{
+
+  e.preventDefault();
+
+  try{
+   b.setPointerCapture(e.pointerId);
+  }catch(error){}
+
+  dreamKeys[b.dataset.dream]=true;
+
+ };
+
+ b.onpointerup=
+ b.onpointercancel=
+ b.onlostpointercapture=()=>{
+
+  dreamKeys[b.dataset.dream]=false;
+
+ };
+
+});
+
+const dreamDirections={
+
+ ArrowUp:"up",
+ ArrowDown:"down",
+ ArrowLeft:"left",
+ ArrowRight:"right",
+ w:"up",
+ s:"down",
+ a:"left",
+ d:"right"
+
+};
+
+window.addEventListener("keydown",e=>{
+
+ if(!dreamActive)return;
+
+ if(dreamDirections[e.key]){
+
+  e.preventDefault();
+
+  dreamKeys[dreamDirections[e.key]]=true;
+
+ }
+
+});
+
+window.addEventListener("keyup",e=>{
+
+ if(dreamDirections[e.key]){
+
+  dreamKeys[dreamDirections[e.key]]=false;
+
+ }
+
+});
+
+window.addEventListener("blur",()=>{
+
+ dreamKeys={};
+
+});
+
+$("dreamEnter").onclick=()=>{
+
+ if(dreamRoom!=="outside")return;
+
+ if(Math.hypot(
+  hero.x-400,hero.y-365
+ )<65){
+
+  leaveDream();
+
+ }else if(Math.hypot(
+  hero.x-595,hero.y-270
+ )<85){
+
+  openHouse();
+
+ }else{
+
+  say("Walk closer to the cottage or fountain.");
+
+ }
+
+};
+
+$("dreamCanvas").onclick=e=>{
+
+ if(dreamRoom==="outside")return;
+
+ const bounds=
+  $("dreamCanvas").getBoundingClientRect();
+
+ const x=(e.clientX-bounds.left)
+  /bounds.width*800;
+
+ const y=(e.clientY-bounds.top)
+  /bounds.height*480;
+
+ burst(x,y);
+
+};
+
+/* =================================
+   DREAM WORLD ANIMATION LOOP
+   ================================= */
+
+let lastHeart=0;
+
+function dreamFrame(time){
+
+ requestAnimationFrame(dreamFrame);
+
+ const dt=Math.max(
+  0,Math.min(.05,(time-dreamLast)/1000)
+ );
+
+ dreamLast=time;
+
+ if(!dreamActive)return;
+
+ try{
+
+  dc.setTransform(1,0,0,1,0,0);
+  dc.globalAlpha=1;
+
+  dc.clearRect(0,0,800,480);
+
+  if(dreamRoom==="outside")
+   drawOutside(time,dt);
+
+  if(dreamRoom==="house")
+   drawHouse(time);
+
+  if(dreamRoom==="cook")
+   drawKitchen(time);
+
+  if(dreamRoom==="bed")
+   drawBedroom(time);
+
+  if(dreamRoom==="bath")
+   drawBathroom(time);
+
+  if(dreamRoom==="bori")
+   drawBoriGarden(time);
+
+  if(dreamRoom==="couch")
+   drawCouchDate(time);
+
+  if(dreamRoom==="tv")
+   drawTV(time);
+
+  if(dreamRoom!=="outside" &&
+   dreamAction &&
+   time-lastHeart>850){
+
+   burst(400,220,"♡",2);
+   lastHeart=time;
+
+  }
+
+  drawParticles(dt);
+
+ }catch(error){
+
+  console.error("Dream world:",error);
+
+  say("The dream world needs to restart.");
+
+  $("dreamActions").replaceChildren();
+
+  addButton("Return to town",leaveDream);
+
+ }
+
+}
+
+requestAnimationFrame(dreamFrame);
+
+})();
+</script>
+
 </body>
 </html>
