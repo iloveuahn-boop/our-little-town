@@ -1533,5 +1533,219 @@ requestAnimationFrame(animateCompanions);
 
 </script>
 
+<script>
+
+/* INVISIBLE PATHWAY BOUNDARIES */
+
+const walkableAreas = [
+
+  // Entrance bridge
+  [786, 830, 881, 925],
+
+  // Central entrance plaza
+  [755, 715, 910, 840],
+
+  // Bottom horizontal pathway
+  [365, 708, 1370, 722],
+
+  // Lower left pathway
+  [365, 722, 620, 775],
+
+  // Path beside the left flower bed
+  [595, 708, 625, 825],
+
+  // Lower right pathway
+  [1035, 722, 1265, 775],
+
+  // Path beside the right flower bed
+  [1035, 708, 1050, 825],
+
+  // Bottom central pathway
+  [435, 800, 1230, 825],
+
+  // Left pathway around fountain
+  [620, 530, 725, 825],
+
+  // Right pathway around fountain
+  [940, 530, 1040, 825],
+
+  // Main horizontal street
+  [125, 525, 1525, 565],
+
+  // Icecream Factory entrance
+  [215, 515, 285, 565],
+
+  // Echoes Cafe entrance
+  [590, 505, 655, 565],
+
+  // Cinema entrance
+  [1030, 500, 1100, 565],
+
+  // Pavni's Shop entrance
+  [1380, 515, 1460, 565],
+
+  // Manish Mart entrance
+  [420, 705, 510, 750],
+
+  // College entrance
+  [1140, 705, 1235, 750],
+
+  // Left street towards KFC
+  [235, 555, 280, 685],
+
+  // Path above KFC
+  [125, 685, 320, 705],
+
+  // Path beside KFC
+  [365, 705, 395, 875],
+
+  // KFC entrance
+  [130, 875, 395, 895],
+
+  // Right street
+  [1370, 555, 1420, 735],
+
+  // Right lower street
+  [1240, 708, 1420, 735],
+
+  // Path towards the staircase
+  [800, 360, 865, 565],
+
+  // Staircase
+  [785, 240, 880, 370]
+
+];
+
+
+/* CHECK WHETHER A POSITION IS WALKABLE */
+
+function canWalkHere(x, y) {
+
+  if (visited.size < 7 && y < 370) {
+    return false;
+  }
+
+  return walkableAreas.some(area => {
+
+    return (
+      x >= area[0] &&
+      y >= area[1] &&
+      x <= area[2] &&
+      y <= area[3]
+    );
+
+  });
+
+}
+
+
+/* KEEP BOTH CHARACTERS ON PATHWAYS */
+
+let lastValidPlayer = {
+  x: player.x,
+  y: player.y
+};
+
+let lastValidPenguin = {
+  x: player.x,
+  y: player.y + 25
+};
+
+function enforcePathways() {
+
+  if (playing) {
+
+    // Check Pavni's movement
+
+    if (canWalkHere(player.x, player.y)) {
+
+      lastValidPlayer.x = player.x;
+      lastValidPlayer.y = player.y;
+
+    } else {
+
+      const allowedX = canWalkHere(
+        player.x,
+        lastValidPlayer.y
+      );
+
+      const allowedY = canWalkHere(
+        lastValidPlayer.x,
+        player.y
+      );
+
+      if (allowedX) {
+
+        player.y = lastValidPlayer.y;
+
+      } else if (allowedY) {
+
+        player.x = lastValidPlayer.x;
+
+      } else {
+
+        player.x = lastValidPlayer.x;
+        player.y = lastValidPlayer.y;
+
+      }
+
+      lastValidPlayer.x = player.x;
+      lastValidPlayer.y = player.y;
+
+    }
+
+
+    // Check the baby penguin
+
+    if (canWalkHere(
+      penguinPosition.x,
+      penguinPosition.y
+    )) {
+
+      lastValidPenguin.x = penguinPosition.x;
+      lastValidPenguin.y = penguinPosition.y;
+
+    } else {
+
+      penguinPosition.x = lastValidPenguin.x;
+      penguinPosition.y = lastValidPenguin.y;
+
+    }
+
+    // Help the penguin catch up around corners
+
+    const gap = Math.hypot(
+      player.x - penguinPosition.x,
+      player.y - penguinPosition.y
+    );
+
+    if (gap > 100) {
+
+      penguinPosition.x = player.x;
+      penguinPosition.y = player.y;
+
+      lastValidPenguin.x = player.x;
+      lastValidPenguin.y = player.y;
+
+    }
+
+    babyPenguin.style.left =
+      penguinPosition.x + "px";
+
+    babyPenguin.style.top =
+      penguinPosition.y + "px";
+
+    drawWorld();
+
+  }
+
+  requestAnimationFrame(enforcePathways);
+
+}
+
+requestAnimationFrame(enforcePathways);
+
+</script>
+
 </body>
 </html>
