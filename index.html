@@ -1535,215 +1535,926 @@ requestAnimationFrame(animateCompanions);
 
 <script>
 
-/* INVISIBLE PATHWAY BOUNDARIES */
 
-const walkableAreas = [
+<style>
 
-  // Entrance bridge
-  [786, 830, 881, 925],
+/* NEW COMPANION */
 
-  // Central entrance plaza
-  [755, 715, 910, 840],
+#aahanCharacter {
+  position: absolute;
+  width: 40px;
+  height: 56px;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  z-index: 5;
+}
 
-  // Bottom horizontal pathway
-  [365, 708, 1370, 722],
+#aahanCharacter svg {
+  width: 100%;
+  height: 100%;
+}
 
-  // Lower left pathway
-  [365, 722, 620, 775],
+#aahanCharacter.walking .left-leg {
+  animation: walkingLeg .35s infinite alternate;
+}
 
-  // Path beside the left flower bed
-  [595, 708, 625, 825],
+#aahanCharacter.walking .right-leg {
+  animation: walkingLeg .35s infinite alternate-reverse;
+}
 
-  // Lower right pathway
-  [1035, 722, 1265, 775],
+#aahanCharacter.walking .left-arm {
+  animation: walkingLeg .35s infinite alternate-reverse;
+}
 
-  // Path beside the right flower bed
-  [1035, 708, 1050, 825],
+#aahanCharacter.walking .right-arm {
+  animation: walkingLeg .35s infinite alternate;
+}
 
-  // Bottom central pathway
-  [435, 800, 1230, 825],
+#movieMission {
+  background: #fffaf0;
+  border: 2px solid #b59acb;
+  border-radius: 12px;
+  margin: 12px;
+  padding: 15px;
+  text-align: center;
+}
 
-  // Left pathway around fountain
-  [620, 530, 725, 825],
+/* CINEMA SCREEN */
 
-  // Right pathway around fountain
-  [940, 530, 1040, 825],
+#storyCinema {
+  position: fixed;
+  inset: 0;
+  background: #201a2c;
+  color: #fff5e7;
+  z-index: 200;
+  overflow-y: auto;
+  text-align: center;
+  padding: 20px 12px;
+}
 
-  // Main horizontal street
-  [125, 525, 1525, 565],
+.movie-screen {
+  max-width: 750px;
+  margin: 20px auto;
+  background: #fff4dc;
+  border: 8px solid #9274aa;
+  border-radius: 15px;
+  overflow: hidden;
+  color: #654d78;
+}
 
-  // Icecream Factory entrance
-  [215, 515, 285, 565],
+.movie-stage {
+  height: 260px;
+  position: relative;
+  overflow: hidden;
+  background: #e2d5ee;
+  transition: background .6s;
+}
 
-  // Echoes Cafe entrance
-  [590, 505, 655, 565],
+.movie-person {
+  position: absolute;
+  bottom: 45px;
+  width: 75px;
+  height: 105px;
+  animation: movieBounce 1.4s infinite ease-in-out;
+}
+
+.movie-person svg {
+  width: 100%;
+  height: 100%;
+}
+
+.movie-aahan {
+  left: 22%;
+}
+
+.movie-pavni {
+  right: 22%;
+  animation-delay: .3s;
+}
+
+.movie-prop {
+  position: absolute;
+  left: 50%;
+  bottom: 50px;
+  transform: translateX(-50%);
+  font-size: 42px;
+  z-index: 4;
+  animation: propBounce 1.5s infinite;
+}
+
+.movie-heart {
+  position: absolute;
+  font-size: 25px;
+  color: #d78ba9;
+  animation: riseHeart 2s infinite;
+}
+
+.movie-floor {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 45px;
+  background: #b5a1c5;
+}
+
+#sceneTitle {
+  font-size: 23px;
+  padding: 15px;
+  margin: 0;
+}
+
+#sceneCaption {
+  padding: 0 15px 20px;
+  margin: 0;
+}
+
+.movie-progress {
+  height: 5px;
+  background: #5e4b70;
+  max-width: 750px;
+  margin: auto;
+}
+
+#movieProgressBar {
+  height: 100%;
+  width: 0;
+  background: #e6c4f2;
+  transition: width .2s linear;
+}
+
+@keyframes movieBounce {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes propBounce {
+  0%,100% {
+    transform: translateX(-50%) rotate(-5deg);
+  }
+  50% {
+    transform: translateX(-50%) rotate(5deg)
+               translateY(-5px);
+  }
+}
+
+@keyframes riseHeart {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(.6);
+  }
+  30% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translateY(-65px) scale(1.2);
+  }
+}
+
+</style>
+
+<script>
+
+/* ==============================
+   IMPROVED MAP COLLISIONS
+   ============================== */
+
+const pavedPaths = [
+
+  // Bridge
+  [785, 835, 880, 928],
+
+  // Entrance plaza
+  [770, 715, 900, 850],
+
+  // Lower horizontal street
+  [365, 710, 1370, 738],
+
+  // Path below sunflower beds
+  [445, 805, 1220, 825],
+
+  // Left lower plaza
+  [365, 735, 620, 775],
+
+  // Right lower plaza
+  [1040, 735, 1260, 775],
+
+  // Around the left flower bed
+  [595, 710, 625, 825],
+
+  // Around the right flower bed
+  [1035, 710, 1060, 825],
+
+  // Left side of fountain
+  [635, 525, 720, 815],
+
+  // Right side of fountain
+  [945, 525, 1035, 815],
+
+  // Street above fountain
+  [110, 525, 1535, 555],
+
+  // Ice cream entrance
+  [215, 516, 285, 555],
+
+  // Cafe entrance
+  [590, 505, 655, 555],
 
   // Cinema entrance
-  [1030, 500, 1100, 565],
+  [1030, 500, 1100, 555],
 
-  // Pavni's Shop entrance
-  [1380, 515, 1460, 565],
+  // Shop entrance
+  [1380, 516, 1460, 555],
 
   // Manish Mart entrance
-  [420, 705, 510, 750],
+  [420, 705, 510, 738],
 
   // College entrance
-  [1140, 705, 1235, 750],
+  [1145, 705, 1230, 738],
 
-  // Left street towards KFC
-  [235, 555, 280, 685],
+  // Western street
+  [220, 545, 280, 685],
 
-  // Path above KFC
-  [125, 685, 320, 705],
+  // Western connecting path
+  [120, 680, 380, 700],
 
   // Path beside KFC
-  [365, 705, 395, 875],
+  [365, 680, 410, 890],
 
-  // KFC entrance
-  [130, 875, 395, 895],
+  // KFC front entrance
+  [125, 875, 410, 895],
 
-  // Right street
-  [1370, 555, 1420, 735],
+  // Eastern street
+  [1370, 545, 1420, 738],
 
-  // Right lower street
-  [1240, 708, 1420, 735],
+  // Eastern connecting path
+  [1260, 710, 1420, 738],
 
-  // Path towards the staircase
-  [800, 360, 865, 565],
+  // Path to staircase
+  [800, 360, 865, 555],
 
-  // Staircase
-  [785, 240, 880, 370]
+  // Staircase to heart
+  [790, 240, 875, 370]
 
 ];
 
-
-/* CHECK WHETHER A POSITION IS WALKABLE */
-
-function canWalkHere(x, y) {
+function onPavement(x, y) {
 
   if (visited.size < 7 && y < 370) {
     return false;
   }
 
-  return walkableAreas.some(area => {
-
-    return (
-      x >= area[0] &&
-      y >= area[1] &&
-      x <= area[2] &&
-      y <= area[3]
-    );
-
-  });
+  return pavedPaths.some(([x1,y1,x2,y2]) =>
+    x >= x1 &&
+    x <= x2 &&
+    y >= y1 &&
+    y <= y2
+  );
 
 }
 
+/* ==============================
+   CREATE AAHAN'S CHARACTER
+   ============================== */
 
-/* KEEP BOTH CHARACTERS ON PATHWAYS */
+const aahanSprite = `
+<svg viewBox="0 0 42 58"
+     shape-rendering="crispEdges">
 
-let lastValidPlayer = {
+  <ellipse cx="21" cy="55"
+           rx="15" ry="3" fill="#0003"/>
+
+  <g class="left-leg">
+    <rect x="12" y="41" width="8"
+          height="12" fill="#414659"/>
+    <rect x="10" y="51" width="11"
+          height="5" fill="#fff6e4"/>
+  </g>
+
+  <g class="right-leg">
+    <rect x="23" y="41" width="8"
+          height="12" fill="#414659"/>
+    <rect x="22" y="51" width="11"
+          height="5" fill="#fff6e4"/>
+  </g>
+
+  <g class="left-arm">
+    <rect x="6" y="29" width="8"
+          height="9" fill="#777d94"/>
+    <rect x="7" y="38" width="6"
+          height="8" fill="#efc3a0"/>
+  </g>
+
+  <g class="right-arm">
+    <rect x="28" y="29" width="8"
+          height="9" fill="#777d94"/>
+    <rect x="29" y="38" width="6"
+          height="8" fill="#efc3a0"/>
+  </g>
+
+  <rect x="13" y="28" width="16"
+        height="16" fill="#777d94"/>
+
+  <rect x="11" y="9" width="21"
+        height="20" fill="#efc3a0"/>
+
+  <!-- Wavy hair -->
+
+  <path d="M7 8 H11 V3 H17 V1 H23
+           V4 H29 V2 H34 V8 H37
+           V16 H30 V12 H23 V16 H17
+           V12 H10 V18 H7 Z"
+        fill="#302a30"/>
+
+  <!-- Glasses -->
+
+  <rect x="12" y="17" width="8"
+        height="6" fill="#775442"/>
+
+  <rect x="23" y="17" width="8"
+        height="6" fill="#775442"/>
+
+  <rect x="14" y="18" width="4"
+        height="4" fill="#f6dfc7"/>
+
+  <rect x="25" y="18" width="4"
+        height="4" fill="#f6dfc7"/>
+
+  <rect x="20" y="19" width="3"
+        height="2" fill="#775442"/>
+
+  <rect x="19" y="25" width="5"
+        height="2" fill="#ac756d"/>
+
+</svg>
+`;
+
+const aahanCharacter =
+  document.createElement("div");
+
+aahanCharacter.id = "aahanCharacter";
+aahanCharacter.innerHTML = aahanSprite;
+aahanCharacter.hidden = true;
+
+world.appendChild(aahanCharacter);
+
+let aahanJoined = false;
+
+try {
+  aahanJoined =
+    localStorage.getItem("aahanJoined") === "yes";
+} catch(e) {}
+
+aahanCharacter.hidden = !aahanJoined;
+
+
+/* ==============================
+   FOLLOW THE WALKING TRAIL
+   ============================== */
+
+let walkingTrail = [];
+
+let lastSafePosition = {
   x: player.x,
   y: player.y
 };
 
-let lastValidPenguin = {
+let lastTrailPoint = {
   x: player.x,
-  y: player.y + 25
+  y: player.y
 };
 
-function enforcePathways() {
+let aahanPosition = {
+  x: player.x,
+  y: player.y
+};
+
+function trailPosition(distanceBehind) {
+
+  let remaining = distanceBehind;
+
+  let previous = {
+    x: player.x,
+    y: player.y
+  };
+
+  for (let i = walkingTrail.length - 1;
+       i >= 0; i--) {
+
+    const point = walkingTrail[i];
+
+    const distance = Math.hypot(
+      point.x - previous.x,
+      point.y - previous.y
+    );
+
+    if (distance >= remaining && distance > 0) {
+
+      const ratio = remaining / distance;
+
+      return {
+        x: previous.x +
+           (point.x - previous.x) * ratio,
+        y: previous.y +
+           (point.y - previous.y) * ratio
+      };
+
+    }
+
+    remaining -= distance;
+    previous = point;
+
+  }
+
+  return previous;
+
+}
+
+function improvedMovement() {
 
   if (playing) {
 
-    // Check Pavni's movement
+    if (!onPavement(player.x, player.y)) {
 
-    if (canWalkHere(player.x, player.y)) {
+      if (onPavement(
+        player.x, lastSafePosition.y
+      )) {
 
-      lastValidPlayer.x = player.x;
-      lastValidPlayer.y = player.y;
+        player.y = lastSafePosition.y;
 
-    } else {
+      } else if (onPavement(
+        lastSafePosition.x, player.y
+      )) {
 
-      const allowedX = canWalkHere(
-        player.x,
-        lastValidPlayer.y
-      );
-
-      const allowedY = canWalkHere(
-        lastValidPlayer.x,
-        player.y
-      );
-
-      if (allowedX) {
-
-        player.y = lastValidPlayer.y;
-
-      } else if (allowedY) {
-
-        player.x = lastValidPlayer.x;
+        player.x = lastSafePosition.x;
 
       } else {
 
-        player.x = lastValidPlayer.x;
-        player.y = lastValidPlayer.y;
+        player.x = lastSafePosition.x;
+        player.y = lastSafePosition.y;
 
       }
 
-      lastValidPlayer.x = player.x;
-      lastValidPlayer.y = player.y;
+    }
+
+    lastSafePosition = {
+      x: player.x,
+      y: player.y
+    };
+
+    const moving = Math.hypot(
+      player.x - lastTrailPoint.x,
+      player.y - lastTrailPoint.y
+    ) > 1;
+
+    if (moving) {
+
+      walkingTrail.push({
+        x: player.x,
+        y: player.y
+      });
+
+      lastTrailPoint = {
+        x: player.x,
+        y: player.y
+      };
+
+      if (walkingTrail.length > 400) {
+        walkingTrail.shift();
+      }
 
     }
 
-
-    // Check the baby penguin
-
-    if (canWalkHere(
-      penguinPosition.x,
-      penguinPosition.y
-    )) {
-
-      lastValidPenguin.x = penguinPosition.x;
-      lastValidPenguin.y = penguinPosition.y;
-
-    } else {
-
-      penguinPosition.x = lastValidPenguin.x;
-      penguinPosition.y = lastValidPenguin.y;
-
-    }
-
-    // Help the penguin catch up around corners
-
-    const gap = Math.hypot(
-      player.x - penguinPosition.x,
-      player.y - penguinPosition.y
+    const penguinTarget = trailPosition(
+      aahanJoined ? 90 : 45
     );
 
-    if (gap > 100) {
-
-      penguinPosition.x = player.x;
-      penguinPosition.y = player.y;
-
-      lastValidPenguin.x = player.x;
-      lastValidPenguin.y = player.y;
-
-    }
+    penguinPosition.x = penguinTarget.x;
+    penguinPosition.y = penguinTarget.y;
 
     babyPenguin.style.left =
-      penguinPosition.x + "px";
+      penguinTarget.x + "px";
 
     babyPenguin.style.top =
-      penguinPosition.y + "px";
+      penguinTarget.y + "px";
+
+    babyPenguin.classList.toggle(
+      "walking", moving
+    );
+
+    if (aahanJoined) {
+
+      const target = trailPosition(45);
+
+      aahanPosition.x = target.x;
+      aahanPosition.y = target.y;
+
+      aahanCharacter.hidden = false;
+
+      aahanCharacter.style.left =
+        target.x + "px";
+
+      aahanCharacter.style.top =
+        target.y + "px";
+
+      aahanCharacter.classList.toggle(
+        "walking", moving
+      );
+
+    }
 
     drawWorld();
 
   }
 
-  requestAnimationFrame(enforcePathways);
+  requestAnimationFrame(improvedMovement);
 
 }
 
-requestAnimationFrame(enforcePathways);
+requestAnimationFrame(improvedMovement);
+
+
+/* ==============================
+   SECRET CINEMA MISSION
+   ============================== */
+
+const movieMission =
+  document.createElement("div");
+
+movieMission.id = "movieMission";
+
+movieMission.hidden = !aahanJoined;
+
+movieMission.innerHTML = `
+  <strong>🎬 One last surprise...</strong>
+  <p>Aahan has joined your adventure!</p>
+  <p>Go to the movie theatre to watch
+     the story of us ♡</p>
+`;
+
+document.getElementById("game")
+        .appendChild(movieMission);
+
+
+const joinButton =
+  document.createElement("button");
+
+joinButton.textContent =
+  "Continue our adventure together ♡";
+
+joinButton.style.marginTop = "20px";
+
+document.querySelector("#heart .letter")
+        .appendChild(joinButton);
+
+
+joinButton.onclick = function() {
+
+  aahanJoined = true;
+
+  try {
+    localStorage.setItem("aahanJoined", "yes");
+  } catch(e) {}
+
+  aahanCharacter.hidden = false;
+
+  movieMission.hidden = false;
+
+  // Return to the heart entrance.
+
+  player.x = 830;
+  player.y = 250;
+
+  lastSafePosition = {
+    x: 830,
+    y: 250
+  };
+
+  lastTrailPoint = {
+    x: 830,
+    y: 250
+  };
+
+  walkingTrail = [];
+
+  closeHeart();
+
+  toast("Go to the cinema together! ♡");
+
+};
+
+
+/* ==============================
+   CREATE THE MOVIE SCREEN
+   ============================== */
+
+const storyCinema =
+  document.createElement("section");
+
+storyCinema.id = "storyCinema";
+storyCinema.hidden = true;
+
+storyCinema.innerHTML = `
+
+  <h1>🎬 The Story of Us</h1>
+
+  <p>Aahan & Pavni</p>
+
+  <div class="movie-screen">
+
+    <div id="movieStage" class="movie-stage">
+
+      <div class="movie-floor"></div>
+
+      <div class="movie-person movie-aahan">
+        ${aahanSprite}
+      </div>
+
+      <div class="movie-person movie-pavni">
+        ${animatedPlayer.innerHTML}
+      </div>
+
+      <div id="movieProp"
+           class="movie-prop">📱</div>
+
+      <div class="movie-heart"
+           style="left:30%;top:65px">♡</div>
+
+      <div class="movie-heart"
+           style="right:30%;top:65px;
+                  animation-delay:.7s">♡</div>
+
+      <div class="movie-heart"
+           style="left:48%;top:40px;
+                  animation-delay:1.3s">♡</div>
+
+    </div>
+
+    <h2 id="sceneTitle"></h2>
+
+    <p id="sceneCaption"></p>
+
+  </div>
+
+  <div class="movie-progress">
+    <div id="movieProgressBar"></div>
+  </div>
+
+  <p id="movieSceneNumber"></p>
+
+  <button id="replayMovie" hidden>
+    Watch again ♡
+  </button>
+
+  <button id="exitMovie">
+    Back to town
+  </button>
+
+`;
+
+document.body.appendChild(storyCinema);
+
+
+/* ==============================
+   THE SIX MOVIE SCENES
+   ============================== */
+
+const storyScenes = [
+
+  {
+    title: "Where it all began",
+    caption: "It all started with a message.",
+    prop: "📱 💬 📱",
+    background: "#d9c9ed"
+  },
+
+  {
+    title: "Our ice cream date",
+    caption: "A little scoop of happiness.",
+    prop: "🍦 🍦",
+    background: "#f4d6df"
+  },
+
+  {
+    title: "Our sushi date",
+    caption: "We definitely need to go here again.",
+    prop: "🍣 🍱 🍣",
+    background: "#d9e5cf"
+  },
+
+  {
+    title: "At the movies",
+    caption: "My favourite movie companion.",
+    prop: "🍿 🎬 🍿",
+    background: "#9c91ba"
+  },
+
+  {
+    title: "Our KFC date",
+    caption: "Good food and even better memories.",
+    prop: "🍗 🍟 🍗",
+    background: "#f1d7b8"
+  },
+
+  {
+    title: "Our late-night calls",
+    caption: "Even when we were apart.",
+    prop: "📱 ♡ 📱",
+    background: "#b5b7dc"
+  }
+
+];
+
+let movieTimer = null;
+let movieScene = 0;
+let movieStartedAt = 0;
+let progressTimer = null;
+
+function displayMovieScene() {
+
+  if (movieScene >= storyScenes.length) {
+
+    clearInterval(progressTimer);
+
+    document.getElementById("sceneTitle")
+      .textContent = "Six months of us ♡";
+
+    document.getElementById("sceneCaption")
+      .textContent =
+        "15 June 2026 • 15 December 2026";
+
+    document.getElementById("movieProp")
+      .textContent = "🌻 ♡ 🌻";
+
+    document.getElementById("movieStage")
+      .style.background = "#e6d2ee";
+
+    document.getElementById("movieProgressBar")
+      .style.width = "100%";
+
+    document.getElementById("movieSceneNumber")
+      .textContent = "The end... for now ♡";
+
+    document.getElementById("replayMovie")
+      .hidden = false;
+
+    return;
+
+  }
+
+  const scene = storyScenes[movieScene];
+
+  document.getElementById("sceneTitle")
+    .textContent = scene.title;
+
+  document.getElementById("sceneCaption")
+    .textContent = scene.caption;
+
+  document.getElementById("movieProp")
+    .textContent = scene.prop;
+
+  document.getElementById("movieStage")
+    .style.background = scene.background;
+
+  document.getElementById("movieSceneNumber")
+    .textContent =
+      "Scene " + (movieScene + 1) + " of 6";
+
+  movieTimer = setTimeout(function() {
+
+    movieScene++;
+    displayMovieScene();
+
+  }, 6000);
+
+}
+
+
+function playOurStory() {
+
+  closeRoom();
+
+  keys = {};
+
+  clearTimeout(movieTimer);
+  clearInterval(progressTimer);
+
+  storyCinema.hidden = false;
+
+  document.getElementById("replayMovie")
+    .hidden = true;
+
+  movieScene = 0;
+  movieStartedAt = Date.now();
+
+  displayMovieScene();
+
+  progressTimer = setInterval(function() {
+
+    const progress = Math.min(
+      100,
+      (Date.now() - movieStartedAt) /
+      36000 * 100
+    );
+
+    document.getElementById("movieProgressBar")
+      .style.width = progress + "%";
+
+  }, 200);
+
+}
+
+
+document.getElementById("replayMovie")
+  .onclick = playOurStory;
+
+
+document.getElementById("exitMovie")
+  .onclick = function() {
+
+    clearTimeout(movieTimer);
+    clearInterval(progressTimer);
+
+    storyCinema.hidden = true;
+
+    keys = {};
+
+  };
+
+
+/* OPEN THE SECRET MOVIE AT THE CINEMA */
+
+const originalOpenRoom = openRoom;
+
+openRoom = function(p) {
+
+  if (p.name === "Cinema" && aahanJoined) {
+
+    playOurStory();
+
+  } else {
+
+    originalOpenRoom(p);
+
+  }
+
+};
+
+</script>
+
+<script>
+
+/* AAHAN'S UPDATED CHARACTER — NO GLASSES */
+
+const updatedAahanSprite = aahanSprite.replace(
+  /<!-- Glasses -->[\s\S]*?(?=<rect x="19" y="25")/,
+  `
+  <!-- Normal animated eyes -->
+
+  <g class="character-eyes">
+
+    <rect x="14" y="18" width="4"
+          height="5" fill="#302a30"/>
+
+    <rect x="25" y="18" width="4"
+          height="5" fill="#302a30"/>
+
+    <rect x="14" y="18" width="1"
+          height="2" fill="#ffffff"/>
+
+    <rect x="25" y="18" width="1"
+          height="2" fill="#ffffff"/>
+
+  </g>
+
+  <!-- Eyebrows -->
+
+  <rect x="13" y="15" width="6"
+        height="2" fill="#302a30"/>
+
+  <rect x="24" y="15" width="6"
+        height="2" fill="#302a30"/>
+
+  <!-- Blush -->
+
+  <rect x="11" y="24" width="5"
+        height="2" fill="#dfa09b"/>
+
+  <rect x="27" y="24" width="5"
+        height="2" fill="#dfa09b"/>
+
+  `
+);
+
+/* Update Aahan in the town */
+
+aahanCharacter.innerHTML = updatedAahanSprite;
+
+/* Update Aahan in all movie scenes */
+
+document.querySelectorAll(".movie-aahan").forEach(
+  character => {
+    character.innerHTML = updatedAahanSprite;
+  }
+);
 
 </script>
 
