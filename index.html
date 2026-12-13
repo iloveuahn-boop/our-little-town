@@ -1681,5 +1681,522 @@ requestAnimationFrame(frame);
 
 </script>
 
+<style>
+
+#secretCafe{
+ position:fixed;
+ inset:0;
+ z-index:100;
+ overflow:auto;
+ background:#e8dff0;
+ padding:20px;
+ color:#654d78;
+}
+
+#cafePanel{
+ max-width:650px;
+ margin:auto;
+ padding:20px;
+ background:#fff9ed;
+ border:4px double #b59acb;
+ border-radius:20px;
+}
+
+#cafeCanvas{
+ width:100%;
+ height:auto;
+ border:4px solid #b59acb;
+ border-radius:12px;
+ image-rendering:pixelated;
+}
+
+.cafeButtons{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:10px;
+ margin:15px 0;
+}
+
+#cafeMeter{
+ height:12px;
+ background:#e8dff0;
+ border-radius:20px;
+ overflow:hidden;
+ margin:15px 0;
+}
+
+#cafeMeterFill{
+ height:100%;
+ width:0%;
+ background:#b58acb;
+ transition:width .3s;
+}
+
+#finalMemory{
+ background:#f2e4f8;
+ border:2px solid #b59acb;
+ padding:20px;
+ border-radius:15px;
+ margin:15px 0;
+}
+
+</style>
+
+<section id="secretCafe" hidden>
+
+ <div id="cafePanel">
+
+  <p>🌻 ♡ 🌻</p>
+
+  <h1>Back to where it began</h1>
+
+  <p>Ice Cream Factory</p>
+
+  <canvas id="cafeCanvas"
+          width="640"
+          height="360"></canvas>
+
+  <h3 id="cafeMessage">
+   One more little memory together ♡
+  </h3>
+
+  <div id="cafeMeter">
+   <div id="cafeMeterFill"></div>
+  </div>
+
+  <p id="cafeScore">0 / 10 hearts</p>
+
+  <div class="cafeButtons">
+
+   <button id="shareIcecream">
+    Share ice cream 🍦
+   </button>
+
+   <button id="sendHeart">
+    Send a heart ♡
+   </button>
+
+   <button id="holdHands">
+    Hold hands ♡
+   </button>
+
+  </div>
+
+  <div id="finalMemory" hidden>
+
+   <h2>Our first kiss ♡</h2>
+
+   <img src="./icecream.jpeg"
+        alt="Our Ice Cream Factory memory">
+
+   <p>
+    Where one of our favourite memories began.
+   </p>
+
+   <h3>Happy six months, Pavni ♡</h3>
+
+   <p>15.06.2026 — 15.12.2026</p>
+
+   <button id="replayCafe">
+    Relive this memory ♡
+   </button>
+
+  </div>
+
+  <button id="exitCafe">
+   Back to our little town
+  </button>
+
+ </div>
+
+</section>
+
+<script>
+
+/* POST-CREDIT UNLOCK */
+
+let cafeUnlocked=false;
+
+try{
+
+ cafeUnlocked=
+ localStorage.getItem("secretCafeUnlocked")
+ ==="yes";
+
+}catch(e){}
+
+function unlockCafe(){
+
+ if(cafeUnlocked)return;
+
+ cafeUnlocked=true;
+
+ try{
+
+  localStorage.setItem(
+   "secretCafeUnlocked","yes"
+  );
+
+ }catch(e){}
+
+ $("mission").hidden=false;
+
+ $("mission").innerHTML=`
+  <strong>🍦 One final memory...</strong>
+  <p>Return to the Ice Cream Factory.</p>
+  <p>Back to where it all began ♡</p>
+ `;
+
+}
+
+/* Detect the completed cinema montage */
+
+const previousDrawMovie=drawMovie;
+
+drawMovie=function(time){
+
+ previousDrawMovie(time);
+
+ if(time-movieStart>=movieDuration){
+
+  unlockCafe();
+
+ }
+
+};
+
+/* Keep the new mission after refreshing */
+
+const previousUpdate=update;
+
+update=function(){
+
+ previousUpdate();
+
+ if(cafeUnlocked){
+
+  $("mission").hidden=false;
+
+  $("mission").innerHTML=`
+   <strong>🍦 One final memory...</strong>
+   <p>Return to the Ice Cream Factory ♡</p>
+  `;
+
+ }
+
+};
+
+
+/* OPEN THE SECRET CAFE */
+
+const previousOpenPlace=openPlace;
+
+openPlace=function(p){
+
+ if(
+  p &&
+  p[0]==="Icecream Factory" &&
+  cafeUnlocked &&
+  joined
+ ){
+
+  openSecretCafe();
+
+ }else{
+
+  previousOpenPlace(p);
+
+ }
+
+};
+
+
+/* MINI-GAME VARIABLES */
+
+const cafeContext=
+ $("cafeCanvas").getContext("2d");
+
+let cafeActive=false;
+let cafeHearts=0;
+let cafeAction="";
+let cafeActionUntil=0;
+let cafeParticles=[];
+
+function openSecretCafe(){
+
+ closeRoom();
+ clearKeys();
+
+ current={secretCafe:true};
+
+ cafeActive=true;
+
+ $("secretCafe").hidden=false;
+
+ resetCafe();
+
+}
+
+function resetCafe(){
+
+ cafeHearts=0;
+ cafeAction="";
+ cafeParticles=[];
+
+ $("finalMemory").hidden=true;
+
+ $("cafeMessage").textContent=
+ "One more little memory together ♡";
+
+ $("shareIcecream").disabled=false;
+ $("sendHeart").disabled=false;
+ $("holdHands").disabled=false;
+
+ updateCafeMeter();
+
+}
+
+function updateCafeMeter(){
+
+ $("cafeMeterFill").style.width=
+ Math.min(100,cafeHearts*10)+"%";
+
+ $("cafeScore").textContent=
+ cafeHearts+" / 10 hearts";
+
+}
+
+
+/* INTERACTIVE BUTTONS */
+
+function cafeInteraction(action,message){
+
+ if(!cafeActive || cafeHearts>=10)return;
+
+ cafeAction=action;
+
+ cafeActionUntil=performance.now()+1800;
+
+ cafeHearts++;
+
+ $("cafeMessage").textContent=message;
+
+ for(let i=0;i<8;i++){
+
+  cafeParticles.push({
+
+   x:270+Math.random()*100,
+   y:160+Math.random()*70,
+   life:1,
+   speed:1+Math.random()*2
+
+  });
+
+ }
+
+ updateCafeMeter();
+
+ if(cafeHearts===10){
+
+  $("finalMemory").hidden=false;
+
+  $("cafeMessage").textContent=
+  "A little memory worth keeping forever ♡";
+
+  $("shareIcecream").disabled=true;
+  $("sendHeart").disabled=true;
+  $("holdHands").disabled=true;
+
+ }
+
+}
+
+$("shareIcecream").onclick=()=>{
+
+ cafeInteraction(
+ "icecream",
+ "Ice cream tastes better together 🍦"
+ );
+
+};
+
+$("sendHeart").onclick=()=>{
+
+ cafeInteraction(
+ "heart",
+ "A little heart for you ♡"
+ );
+
+};
+
+$("holdHands").onclick=()=>{
+
+ cafeInteraction(
+ "hands",
+ "Another little moment together ♡"
+ );
+
+};
+
+$("replayCafe").onclick=resetCafe;
+
+$("exitCafe").onclick=()=>{
+
+ cafeActive=false;
+
+ $("secretCafe").hidden=true;
+
+ current=null;
+
+ clearKeys();
+
+};
+
+
+/* PIXEL ART CAFE INTERIOR */
+
+function drawSecretCafe(time){
+
+ if(cafeActive){
+
+  const c=cafeContext;
+
+  c.clearRect(0,0,640,360);
+
+  /* Lavender walls */
+
+  rect(c,"#e5d5ef",0,0,640,360);
+
+  /* Wooden floor */
+
+  rect(c,"#c9ab91",0,270,640,90);
+
+  for(let i=0;i<640;i+=80){
+
+   rect(c,"#b99a81",i,270,2,90);
+
+  }
+
+  /* Window */
+
+  rect(c,"#fff5df",35,35,150,130);
+  rect(c,"#b2d3df",45,45,130,110);
+
+  rect(c,"#fff5df",105,45,7,110);
+  rect(c,"#fff5df",45,95,130,7);
+
+  /* Shop sign */
+
+  rect(c,"#fff6e4",210,25,390,60);
+
+  c.font="26px Georgia";
+  c.textAlign="center";
+  c.fillStyle="#9275aa";
+
+  c.fillText(
+   "Ice Cream Factory",
+   405,63
+  );
+
+  /* Decorative ice creams */
+
+  c.font="30px sans-serif";
+
+  c.fillText("🍦",245,125);
+  c.fillText("🍦",560,125);
+
+  /* Seats */
+
+  rect(c,"#ad8cbe",130,210,130,80);
+  rect(c,"#ad8cbe",380,210,130,80);
+
+  rect(c,"#9275aa",145,275,15,45);
+  rect(c,"#9275aa",480,275,15,45);
+
+  const active=time<cafeActionUntil;
+
+  /* Characters */
+
+  drawPerson(
+   c,205,275,"aahan",
+   time,false,1,2.2,
+   active && cafeAction==="icecream"
+   ?"icecream":""
+  );
+
+  drawPerson(
+   c,435,275,"pavni",
+   time,false,-1,2.2,
+   active && cafeAction==="icecream"
+   ?"icecream":""
+  );
+
+  /* Table */
+
+  rect(c,"#a77f68",245,245,150,17);
+  rect(c,"#86614f",260,262,12,65);
+  rect(c,"#86614f",368,262,12,65);
+
+  c.font="30px sans-serif";
+  c.fillText("🍨",290,242);
+  c.fillText("🍨",350,242);
+
+  /* Hand-holding symbol */
+
+  if(active && cafeAction==="hands"){
+
+   c.font="35px sans-serif";
+   c.fillText("🤝",320,205);
+
+  }
+
+  /* Floating heart */
+
+  if(active && cafeAction==="heart"){
+
+   c.fillStyle="#c47ca6";
+   c.font="45px Georgia";
+   c.fillText("♡",320,170);
+
+  }
+
+  /* Penguin under the table */
+
+  drawPenguin(
+   c,320,340,time,false,1
+  );
+
+  /* Floating particles */
+
+  cafeParticles.forEach(p=>{
+
+   p.y-=p.speed;
+   p.life-=.012;
+
+   c.globalAlpha=Math.max(0,p.life);
+   c.fillStyle="#c47ca6";
+   c.font="24px Georgia";
+
+   c.fillText("♡",p.x,p.y);
+
+  });
+
+  c.globalAlpha=1;
+
+  cafeParticles=cafeParticles.filter(
+   p=>p.life>0
+  );
+
+ }
+
+ requestAnimationFrame(drawSecretCafe);
+
+}
+
+requestAnimationFrame(drawSecretCafe);
+
+</script>
+
 </body>
 </html>
