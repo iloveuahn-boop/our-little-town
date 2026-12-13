@@ -2718,5 +2718,116 @@ function cafeEndingAnimation(time){
 requestAnimationFrame(cafeEndingAnimation);
 
 </script>
+
+<script>
+
+/* MOBILE CINEMA FIX - VERSION 5.1 */
+
+(function(){
+
+ const originalMovie = drawMovie;
+
+ drawMovie = function(time){
+
+  const safeTime = Math.max(time,movieStart);
+
+  originalMovie(safeTime);
+
+ };
+
+ playMovie = function(){
+
+  closeRoom();
+  clearKeys();
+
+  current = null;
+  moviePlaying = true;
+  movieStart = performance.now();
+  lastScene = -1;
+
+  $("movie").hidden = false;
+  $("movie").scrollTop = 0;
+  $("replay").hidden = true;
+  $("progressBar").style.width = "0%";
+
+ };
+
+ stopMovie = function(){
+
+  moviePlaying = false;
+  current = null;
+
+  $("movie").hidden = true;
+  $("room").hidden = true;
+
+  last = 0;
+
+  clearKeys();
+  resize();
+
+ };
+
+ $("exitMovie").onclick = stopMovie;
+ $("replay").onclick = playMovie;
+
+ frame = function(time){
+
+  requestAnimationFrame(frame);
+
+  const dt = Math.max(
+   0,
+   Math.min(.05,(time-last)/1000)
+  );
+
+  last = time;
+
+  if(moviePlaying){
+
+   try{
+
+    drawMovie(time);
+
+   }catch(error){
+
+    console.error("Cinema error:",error);
+
+    moviePlaying = false;
+
+    $("sceneCaption").textContent =
+     "Please press Watch again to restart.";
+
+    $("replay").hidden = false;
+
+   }
+
+   return;
+
+  }
+
+  if(!playing)return;
+
+  if(!current){
+
+   move(dt);
+
+  }else{
+
+   player.moving = false;
+   penguin.moving = false;
+   aahan.moving = false;
+
+  }
+
+  drawTown(time);
+
+ };
+
+ document.querySelector(".version").textContent =
+  "Anniversary Edition 5.1";
+
+})();
+
+</script>
+ 
 </body>
 </html>
